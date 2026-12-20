@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -63,8 +62,6 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 65%{opacity:1;transform:translateY(-18px) scale(1) rotate(-8deg)}
 100%{opacity:0;transform:translateY(-45px) scale(.7) rotate(12deg)}
 }
-
-/* EFECTO ESPECIAL: CONSECUENCIA DEL VIDRIO */
 #butterflyEffect{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:rgba(5,3,7,.97)}
 #butterflyEffect.active{display:flex}
 #butterflyEffect .butterflies{font-size:38px;letter-spacing:12px;color:#c58b99;filter:drop-shadow(0 0 14px rgba(197,139,153,.7));animation:butterflyReveal 2.8s ease-in-out}
@@ -481,9 +478,16 @@ windowMetalDelay:{story:`<p>El primer intento no consiguió liberar el cierre. S
 windowBrickDelay:{story:`<p>El golpe no dio en el lugar adecuado. Sophia se sobresaltó y tuvo que intentarlo nuevamente.</p><p>No podía quedarse allí demasiado tiempo.</p>`,continueLabel:"VOLVER A INTENTARLO"},
 
 windowEscape:{story:g=>`
+${g.sophia_window_method==="brick"&&g.qte_last_success?`
+<p>Sophia levantó el ladrillo y lo lanzó contra la parte central de la ventana.</p>
+<p>El impacto rompió el vidrio. Los fragmentos cayeron y dejaron una abertura por la que podía escapar.</p>
+<p>Sin perder tiempo, Sophia pasó por la ventana rota para llegar al exterior. Mientras escapaba, un borde de vidrio le produjo un corte en la pierna.</p>
+<p>El dolor la hizo detenerse apenas un instante, pero siguió huyendo. Se alejó de la casa hasta alcanzar la calle.</p>
+` : `
 <p>${g.qte_last_success?"Sophia consiguió abrir la ventana.":"Después de varios intentos, Sophia consiguió abrir la ventana."}</p>
-<p>El vidrio había quedado roto desde el interior de la casa. Sophia se deslizó hacia el exterior y llegó al otro lado.</p>
+<p>El cierre finalmente cedió. Sophia se deslizó hacia el exterior y llegó al otro lado.</p>
 <p>Una vez afuera, se alejó rápidamente hasta alcanzar la calle.</p>
+`}
 <div class="end-note">FIN DE LA ESCENA 2</div>`},
 
 sophiaUpstairs:{story:`
@@ -527,83 +531,175 @@ johnnyStart:{story:`
 <p class="dialogue">—Bueno... esto va a quedar buenísimo.</p>
 <p>La idea era sorprender a los demás con una broma. No tenía demasiado planeado cómo iba a salir todo, pero estaba seguro de que la reacción iba a valer la pena.</p>
 <p>Su celular vibró sobre la cama. Tenía mensajes del grupo.</p>
-<p>Jhonny los leyó y empezó a preparar sus cosas.</p>`,
-continueLabel:"CONTINUAR"},
+<p class="phone"><span class="phone-label">GRUPO</span><br><span class="phone-message">¿Ya estás listo?<br>Mandá foto del disfraz.<br>No caigas tarde esta vez.</span></p>
+<p>Jhonny soltó una risa y guardó el celular. Terminó de preparar sus cosas y salió de su casa para encontrarse con los demás.</p>
+<p>No tenía pensado hacer la broma solo. Sus amigos también iban a formar parte del plan.</p>`,
+continueLabel:"SALIR DE CASA"},
 
 johnnyFriends:{story:`
-<p>Jhonny dejó la máscara sobre la cama y agarró el celular.</p>
-<p>En el grupo, sus amigos estaban hablando de encontrarse antes de ir hacia la casa de Matthew.</p>
-<p class="phone"><span class="phone-label">GRUPO</span><br><span class="phone-message">¿Ya estás listo?<br>Mandá foto del disfraz.<br>No caigas tarde esta vez.</span></p>
-<p>Jhonny soltó una risa y volvió a mirar el disfraz.</p>
-<p class="dialogue">—No tienen idea de lo que les espera.</p>
-<p>Podía ir por su cuenta y hacer la broma sin tener que esperar a nadie. O podía encontrarse con sus amigos y hacerlos parte del plan.</p>`,
-decision:"DECISIÓN — ¿CÓMO VA JHONNY?",
-choices:[
-["A. Ir solo. Quiere hacer la broma por su cuenta.","johnnyDecision","solo"],
-["B. Ir acompañado. Prefiere encontrarse con sus amigos.","johnnyDecision","group"]
-]},
-
-johnnySolo:{story:`
-<p>Jhonny terminó de acomodarse el disfraz y guardó sus cosas.</p>
-<p>Miró una última vez la habitación antes de salir.</p>
-<p class="dialogue">—Listo. Vamos a ver qué pasa.</p>
-<p>Salió de su casa y emprendió el camino. La calle estaba tranquila. A esa hora había poco movimiento y las luces de las casas iluminaban apenas las veredas.</p>
-<p>Mientras caminaba, revisó el celular. No tenía mensajes nuevos.</p>
-<p>Continuó solo, con la máscara guardada hasta llegar al punto donde pensaba hacer la broma.</p>`,
-continueLabel:"CONTINUAR"},
-
-johnnyGroup:{story:`
-<p>Jhonny terminó de prepararse y salió a encontrarse con sus amigos.</p>
-<p>Los encontró unas cuadras más adelante. Apenas lo vieron, empezaron a reírse del disfraz.</p>
+<p>Jhonny encontró a sus amigos unas cuadras más adelante. Apenas lo vieron, empezaron a reírse del disfraz.</p>
 <p class="dialogue">—No puede ser que vayas a salir así —dijo uno.</p>
 <p class="dialogue">—Es la idea —contestó Jhonny.</p>
-<p>Los demás siguieron haciendo comentarios mientras avanzaban juntos.</p>
-<p>La noche estaba tranquila. Sin embargo, al doblar por una de las calles, uno de ellos dejó de hablar.</p>
-<p class="dialogue">—Che... ¿vieron eso?</p>
-<p>Jhonny giró la cabeza.</p>
-<p>A cierta distancia, cerca de una casa, se distinguía una figura inmóvil.</p>
-<p>Uno de sus amigos dio un paso hacia atrás.</p>
-<p class="dialogue">—¿Quién es?</p>
-<p>Nadie contestó.</p>
-<p>La figura parecía estar observándolos.</p>
-<p class="dialogue">—Vámonos. Ya.</p>
-<p>Los amigos de Jhonny empezaron a alejarse rápidamente. Uno llamó al otro y, en cuestión de segundos, todos salieron corriendo.</p>
-<p>Jhonny se quedó atrás, sin entender qué acababa de pasar.</p>
-<p class="dialogue">—¡Eh! ¡Pará! ¿Adónde van?</p>
-<p>Pero ninguno volvió.</p>
-<p>Jhonny miró otra vez hacia el lugar donde había visto la figura.</p>
-<p>Ya no estaba.</p>`,
-continueLabel:"CONTINUAR"},
+<p>Los demás siguieron haciendo comentarios mientras avanzaban hacia la casa de Matthew.</p>
+<p>La noche estaba tranquila. Sin embargo, cuando estaban llegando, uno de ellos empezó a caminar más despacio.</p>
+<p class="dialogue">—Che... ¿ustedes están seguros de que tenemos que estar acá?</p>
+<p>Otro miró hacia la casa.</p>
+<p class="dialogue">—No sé. Es medio raro venir a esta hora.</p>
+<p>Jhonny los miró. No entendía por qué de repente estaban tan preocupados.</p>
+<p class="dialogue">—Dale, no sean cagones. Es una broma nada más.</p>
+<p>Uno de sus amigos volvió a mirar hacia la casa.</p>
+<p class="dialogue">—No sé, Jhonny. A mí no me convence.</p>
+<p>Jhonny tenía dos opciones: seguir cargándolos por estar asustados o intentar tranquilizarlos para que continuaran acompañándolo.</p>`,
+decision:"DECISIÓN — ¿CÓMO REACCIONA JHONNY?",
+choices:[
+["A. Burlarse de sus amigos. «¿En serio se asustaron por eso?».","johnnyDecision","burlarse"],
+["B. Tranquilizarlos. «Pará, no pasa nada. Estamos juntos».","johnnyDecision","tranquilizar"]
+]},
 
-johnnyMeet:{story:`
-<p>Jhonny se quedó solo en la calle. Miró a su alrededor, intentando encontrar alguna explicación para lo que acababa de suceder.</p>
+johnnyTease:{story:`
+<p>Jhonny soltó una carcajada.</p>
+<p class="dialogue">—¿En serio se asustaron por eso? Dale, no sean cagones.</p>
+<p>Uno de sus amigos lo miró con poca gracia.</p>
+<p class="dialogue">—Bueno, pará. Si no querés entender, problema tuyo.</p>
+<p class="dialogue">—¿Qué? ¿Ahora se van a ir?</p>
+<p class="dialogue">—Y... si te vas a hacer el vivo, sí.</p>
+<p>Los demás intercambiaron miradas. Finalmente, decidieron no seguir acompañándolo.</p>
+<p class="dialogue">—Nosotros nos quedamos por acá. No vamos a meternos en esa casa.</p>
+<p>Jhonny negó con la cabeza, todavía sin tomarse demasiado en serio la situación.</p>
+<p class="dialogue">—Bueno, hagan lo que quieran.</p>
+<p>Sus amigos se alejaron y decidieron esperar a cierta distancia. Jhonny continuó hacia la parte trasera de la casa de Matthew.</p>`,
+continueLabel:"IR DETRÁS DE LA CASA"},
+
+johnnyCalm:{story:`
+<p>Jhonny levantó las manos, intentando tranquilizarlos.</p>
+<p class="dialogue">—Pará, no pasa nada. Estamos juntos. Es una broma, nada más.</p>
+<p>Uno de sus amigos lo miró con cierta desconfianza.</p>
+<p class="dialogue">—¿Y si sale alguien?</p>
+<p class="dialogue">—Nos vamos. No vamos a hacer nada raro.</p>
+<p>Los demás se miraron entre sí. Después de unos segundos, uno de ellos asintió.</p>
+<p class="dialogue">—Bueno. Pero si pasa algo, nos vamos todos.</p>
+<p class="dialogue">—Obvio —respondió Jhonny.</p>
+<p>Los cuatro continuaron juntos hasta la parte trasera de la casa de Matthew.</p>`,
+continueLabel:"IR DETRÁS DE LA CASA"},
+
+johnnyArrival:{story:g=>`
+<p>Jhonny llegó hasta la parte trasera de la casa de Matthew junto a sus amigos, si todavía estaban acompañándolo.</p>
+${g.johnny_friends_fled?`
+<p>Sus amigos se habían quedado a cierta distancia, tal como habían dicho. Jhonny decidió continuar unos metros más, hasta encontrar un lugar desde el que pudiera observar la vivienda.</p>
+` : `
+<p>Sus amigos lo siguieron hasta el fondo de la propiedad. Buscaron un lugar desde el que pudieran observar la casa sin quedar demasiado expuestos.</p>
+`}
+<p>La idea era esperar un rato y ver si conseguían distinguir algún movimiento en el interior.</p>
+<p>Jhonny se acomodó la máscara del disfraz y miró hacia las ventanas.</p>
+<p class="dialogue">—Bueno... ahora hay que esperar.</p>
+${g.johnny_friends_fled?`
+<p>Desde donde estaba, todavía podía distinguir a sus amigos a unos metros. No parecían tener intención de acercarse más.</p>
+` : `
+<p>Los demás se quedaron cerca, atentos a cualquier movimiento.</p>
+`}
+<p>Pasaron unos minutos. No parecía haber movimiento.</p>`,
+continueLabel:"ESPERAR DETRÁS DE LA CASA"},
+
+johnnyWait:{story:g=>`
+<p>El tiempo pasaba y Jhonny seguía detrás de la casa de Matthew, esperando ver algo que llamara su atención.</p>
+<p>Desde allí podía observar una parte de la vivienda. No se escuchaban voces ni se distinguía movimiento en las habitaciones.</p>
+${g.johnny_friends_fled?`
+<p>Sus amigos continuaban a cierta distancia. Jhonny estaba prácticamente solo en el fondo de la propiedad.</p>
+` : `
+<p>Sus amigos permanecían cerca de él. Uno miró la hora en su celular.</p>
+<p class="dialogue">—¿Cuánto más vamos a esperar?</p>
+<p class="dialogue">—Un rato —respondió Jhonny, sin apartar la mirada de la casa.</p>
+`}
 <p>Entonces escuchó pasos detrás de él.</p>
-<p>Se dio vuelta.</p>
-<p>Kally apareció a unos metros. Jhonny la reconoció y se quedó mirándola, sorprendido por encontrarla allí.</p>
-<p class="dialogue">—¿Kally?</p>
-<p>Ella se acercó.</p>
-<p>Jhonny miró hacia la calle por la que habían salido corriendo sus amigos y después volvió a mirarla.</p>
-<p class="dialogue">—¿Qué hacés acá?</p>
-<p>La noche todavía tenía demasiadas preguntas sin respuesta.</p>`,
+<p>Alguien se estaba acercando.</p>`,
+continueLabel:"DARTE VUELTA"},
+
+johnnyMeet:{story:g=>`
+<p>Jhonny giró rápidamente al escuchar los pasos. Una figura se acercaba desde un costado de la casa.</p>
+<p>No llegó a reconocer quién era. La oscuridad y la máscara le dificultaban distinguir bien los detalles.</p>
+<p>De repente, la figura se acercó y lo sorprendió.</p>
+<p class="dialogue">—¡BU!</p>
+<p>Jhonny dio un salto y se llevó una mano al pecho.</p>
+<p class="dialogue">—¡LA PUTA MADRE!</p>
+<p>La persona que tenía delante empezó a reírse.</p>
+<p>Era Kally.</p>
+<p class="dialogue">—¡JAJAJA! ¡No sabés la cara que pusiste!</p>
+<p>Jhonny se quedó mirándola unos segundos. Después se sacó un poco la máscara.</p>
+<p class="dialogue">—¡Kally! ¿Qué hacés? ¡Casi me matás del susto!</p>
+<p class="dialogue">—¡Yo te tendría que preguntar qué hacés vos! Estás escondido atrás de una casa vestido así.</p>
+<p>Jhonny soltó una carcajada.</p>
+<p class="dialogue">—¡Pensé que eras alguien que venía para acá!</p>
+<p class="dialogue">—Y yo pensé que eras cualquier cosa menos Jhonny.</p>
+<p>Los dos volvieron a reírse. La confusión había sido tan inesperada que, por unos segundos, se olvidaron de dónde estaban.</p>
+<p>Cuando se tranquilizaron, Kally miró el disfraz y después observó la casa.</p>
+<p class="dialogue">—Bueno, ahora en serio. ¿Qué hacés acá?</p>
+<p class="dialogue">—Vine con unos amigos. Queríamos hacer una broma.</p>
+<p class="dialogue">—¿Una broma en la casa de Matthew?</p>
+<p class="dialogue">—Más o menos.</p>
+<p>Kally miró hacia la vivienda y después volvió a mirar a Jhonny.</p>
+<p class="dialogue">—¿Y tus amigos?</p>
+${g.johnny_friends_fled?`
+<p class="dialogue">—Se quedaron más atrás. No estaban muy convencidos de venir.</p>
+<p class="dialogue">—¿Y vos viniste igual?</p>
+<p class="dialogue">—Obviamente.</p>
+` : `
+<p class="dialogue">—Están por ahí, cerca. Vinimos todos juntos.</p>
+<p class="dialogue">—Ah, bueno. Por lo menos no viniste solo.</p>
+`}
+<p>Jhonny miró otra vez hacia la casa. Kally siguió su mirada.</p>
+<p class="dialogue">—Igual... ¿qué hacemos acá? —preguntó ella.</p>
+<p>Jhonny se encogió de hombros.</p>
+<p class="dialogue">—No sé. ¿Vos qué hacés acá?</p>
+<p class="dialogue">—Tampoco sé si quiero explicártelo.</p>
+<p>Jhonny soltó una risa corta.</p>
+<p class="dialogue">—Entonces estamos igual.</p>
+<p>Kally volvió a mirar la casa. La sonrisa se le fue apagando lentamente.</p>
+<p class="dialogue">—Es raro estar acá a esta hora.</p>
+<p class="dialogue">—Sí... ahora que lo decís, un poco.</p>
+<p>Los dos se quedaron en silencio. Habían llegado por motivos distintos, pero ahora estaban ahí, juntos, sin tener muy claro qué hacer.</p>
+${g.sophia_broke_window?`
+<p>Entonces Jhonny notó algo en una de las ventanas de la planta baja.</p>
+<p>El vidrio estaba roto.</p>
+<p class="dialogue">—Che, Kally... mirá eso.</p>
+<p>Kally siguió la dirección de su mirada.</p>
+<p class="dialogue">—¿Qué cosa?</p>
+<p>Jhonny señaló la ventana.</p>
+<p class="dialogue">—La ventana. Está rota.</p>
+<p>Kally se acercó un poco para verla mejor.</p>
+<p class="dialogue">—Tenés razón. ¿Qué habrá pasado?</p>
+<p class="dialogue">—No sé. Parece que alguien la rompió desde adentro.</p>
+<p>Kally observó el hueco en el vidrio durante unos segundos.</p>
+<p class="dialogue">—¿Y si alguien salió por ahí?</p>
+<p>Jhonny volvió a mirar la ventana.</p>
+<p class="dialogue">—Puede ser. Pero no vimos a nadie salir.</p>
+<p class="dialogue">—Capaz pasó antes de que llegáramos.</p>
+<p>Jhonny no respondió. La ventana rota era lo primero extraño que habían visto desde que estaban detrás de la casa.</p>
+` : `
+<p>Jhonny volvió a mirar hacia la casa. No había conseguido ver nada extraño desde donde estaba.</p>
+`}
+<p>La noche parecía haberse quedado en pausa. Ninguno de los dos sabía si debía acercarse, esperar o simplemente irse.</p>`,
 continueLabel:"CONTINUAR"},
 
 johnnyWindowEffect:{story:`
-<p>Jhonny volvió a mirar hacia la casa. Algo en la fachada le llamó la atención.</p>
-<p>Una de las ventanas de la planta baja estaba rota.</p>
-<p>Los fragmentos del vidrio estaban distribuidos hacia el exterior. No parecía un daño producido desde la calle.</p>
-<p>Jhonny se quedó observándola.</p>
-<p class="dialogue">—¿Qué pasó acá?</p>
-<p>Kally también miró hacia la ventana.</p>
-<p>Jhonny no sabía quién había estado dentro de esa casa ni qué había sucedido. Pero aquella ventana rota era una señal de que algo había pasado hacía muy poco.</p>
-<div class="end-note">UNA DECISIÓN DE SOPHIA<br>ACABA DE DEJAR SU HUELLA.</div>`,
+<p>Jhonny seguía mirando la ventana rota. Kally se había acercado un poco más, intentando distinguir qué había ocurrido.</p>
+<p class="dialogue">—No parece que se haya roto sola —dijo ella.</p>
+<p class="dialogue">—No. Alguien tuvo que romperla.</p>
+<p class="dialogue">—¿Y si fue alguien que estaba adentro?</p>
+<p>Jhonny miró hacia el interior de la casa, pero desde donde estaban no podía distinguir demasiado.</p>
+<p class="dialogue">—Puede ser que alguien haya escapado por ahí.</p>
+<p>Kally volvió a mirar el vidrio.</p>
+<p class="dialogue">—Entonces alguien estuvo en problemas hace un rato.</p>
+<p>Jhonny no contestó. No sabía quién había roto la ventana ni qué había pasado dentro de la casa.</p>
+<p>Pero aquella noche acababa de sumar una nueva incógnita.</p>`,
 continueLabel:"CONTINUAR"},
 
 johnnyEnd:{story:`
-<p>Jhonny volvió a mirar hacia la calle.</p>
-<p>Sus amigos ya no estaban. Kally seguía ahí, y él todavía no tenía una explicación para lo que había visto.</p>
-<p>La broma que había planeado parecía haber quedado en segundo plano.</p>
+<p>Jhonny miró una vez más hacia la casa de Matthew.</p>
+<p>Kally seguía a su lado. La broma que había planeado parecía haber quedado bastante lejos de lo que estaba sucediendo ahora.</p>
+<p>Los dos permanecieron unos segundos en silencio, intentando decidir qué hacer.</p>
 <div class="end-note">FIN DE LA ESCENA 3<br><br>LA NOCHE CONTINÚA</div>`,
 continueLabel:"FIN DEL FRAGMENTO"}
+
 };
 
 /* QTE */
@@ -657,9 +753,10 @@ doorEscape:"johnnyStart",
 windowEscape:"johnnyStart",
 upstairsEscape:"johnnyStart",
 johnnyStart:"johnnyFriends",
-johnnySolo:"johnnyMeet",
-johnnyGroup:"johnnyMeet",
-johnnyMeet:"johnnyEnd",
+johnnyTease:"johnnyArrival",
+johnnyCalm:"johnnyArrival",
+johnnyArrival:"johnnyWait",
+johnnyWait:"johnnyMeet",
 johnnyWindowEffect:"johnnyEnd"
 };
 
@@ -805,7 +902,10 @@ const choices=document.getElementById("choices");
 const next=document.getElementById("nextButton");
 const label=document.getElementById("sceneLabel");
 
-if(game.phase==="johnnyStart"||game.phase==="johnnyFriends"||game.phase==="johnnySolo"||game.phase==="johnnyGroup"||game.phase==="johnnyMeet"||game.phase==="johnnyWindowEffect"||game.phase==="johnnyEnd"){
+if([
+"johnnyStart","johnnyFriends","johnnyTease","johnnyCalm",
+"johnnyArrival","johnnyWait","johnnyMeet","johnnyWindowEffect","johnnyEnd"
+].includes(game.phase)){
 label.textContent="PRÓLOGO · ESCENA 3";
 }else if(game.phase.startsWith("sophia")||game.phase.includes("Escape")||game.phase.startsWith("door")||game.phase.startsWith("window")||game.phase.startsWith("upstairs")){
 label.textContent="PRÓLOGO · ESCENA 2";
@@ -903,12 +1003,13 @@ game.phase="sophiaUpstairs";
 }
 else if(type==="windowMethod"){
 game.sophia_window_method=value;
-if(value==="brick")game.sophia_broke_window=true;
+game.sophia_broke_window=false;
 game.phase=value==="metal"?"qteMetal":"qteBrick";
 }
 else if(type==="johnnyDecision"){
 game.johnny_decision=value;
-game.phase=value==="solo"?"johnnySolo":"johnnyGroup";
+game.johnny_friends_fled=value==="burlarse";
+game.phase=value==="burlarse"?"johnnyTease":"johnnyCalm";
 }
 
 saveGame();
@@ -971,13 +1072,20 @@ if(remaining<=0)resolveQTE(-1);
 
 function resolveQTE(selectedIndex){
 if(!qteConfigs[game.phase]||decisionLocked)return;
-const config=qteConfigs[game.phase];
+const currentPhase=game.phase;
+const config=qteConfigs[currentPhase];
 stopQteTimer();
 
 /* El tiempo agotado o una respuesta incorrecta siempre cuentan como fallo. */
 const success=selectedIndex===config.correct;
 game.qte_last_success=success;
 game.qte_last_result=success?"success":"failure";
+
+/* La ventana solo queda registrada como rota si acierta el QTE del ladrillo. */
+if(currentPhase==="qteBrick"&&success&&game.sophia_window_method==="brick"){
+game.sophia_broke_window=true;
+}
+
 game.phase=success?config.success:config.failure;
 
 saveGame();
