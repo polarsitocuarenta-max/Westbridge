@@ -64,7 +64,7 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 }
 #butterflyEffect{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:rgba(5,3,7,.97)}
 #butterflyEffect.active{display:flex}
-#butterflyEffect .butterflies{font-size:38px;letter-spacing:12px;color:#c58b99;filter:drop-shadow(0 0 14px rgba(197,139,153,.7));animation:butterflyReveal 2.8s ease-in-out}
+#butterflyEffect .butterflies{font-size:58px;letter-spacing:18px;color:#c58b99;filter:drop-shadow(0 0 14px rgba(197,139,153,.7));animation:butterflyReveal 2.8s ease-in-out}
 #butterflyEffect p{margin-top:35px;color:#d9b9c1;font:11px Arial,sans-serif;letter-spacing:4px;line-height:2;opacity:0;animation:phraseReveal 2.8s ease forwards}
 @keyframes butterflyReveal{
 0%{opacity:0;transform:translateY(25px) scale(.5)}
@@ -161,11 +161,24 @@ sophia_heard_voice:false,
 sophia_dialogue1:null,
 sophia_dialogue2:null,
 sophia_broke_window:false,
+sophia_window_opened:false,
 sophia_window_method:null,
 johnny_decision:null,
 johnny_friends_fled:false,
 butterfly_effect_seen:false,
+butterfly_glass_seen:false,
+butterfly_hit_seen:false,
 sospecha_vargas:0,
+rossi_grito:false,
+rossi_respuesta_nicholas:null,
+rossi_insistio_puerta:false,
+rossi_ayudo_puerta:false,
+rossi_golpe:false,
+rossi_entro_casa:null,
+rossi_se_quedo_afuera:false,
+rossi_interrogatorio_verdad_forzada:false,
+rossi_interrogatorio_mentira_creida:null,
+benjamin_escapo_ventana_superior:false,
 qte_last_success:false,
 qte_last_result:null
 };
@@ -535,8 +548,7 @@ johnnyStart:{story:`
 <p>Jhonny soltó una risa y guardó el celular. Terminó de preparar sus cosas y salió de su casa para encontrarse con los demás.</p>
 <p>No tenía pensado hacer la broma solo. Sus amigos también iban a formar parte del plan.</p>`,
 continueLabel:"SALIR DE CASA"},
-
-johnnyFriends:{story:`
+   johnnyFriends:{story:`
 <p>Jhonny encontró a sus amigos unas cuadras más adelante. Apenas lo vieron, empezaron a reírse del disfraz.</p>
 <p class="dialogue">—No puede ser que vayas a salir así —dijo uno.</p>
 <p class="dialogue">—Es la idea —contestó Jhonny.</p>
@@ -691,14 +703,176 @@ johnnyWindowEffect:{story:`
 <p class="dialogue">—Entonces alguien estuvo en problemas hace un rato.</p>
 <p>Jhonny no contestó. No sabía quién había roto la ventana ni qué había pasado dentro de la casa.</p>
 <p>Pero aquella noche acababa de sumar una nueva incógnita.</p>`,
-continueLabel:"CONTINUAR"},
+                    continueLabel:"CONTINUAR"},
 
 johnnyEnd:{story:`
 <p>Jhonny miró una vez más hacia la casa de Matthew.</p>
 <p>Kally seguía a su lado. La broma que había planeado parecía haber quedado bastante lejos de lo que estaba sucediendo ahora.</p>
 <p>Los dos permanecieron unos segundos en silencio, intentando decidir qué hacer.</p>
 <div class="end-note">FIN DE LA ESCENA 3<br><br>LA NOCHE CONTINÚA</div>`,
-continueLabel:"FIN DEL FRAGMENTO"}
+continueLabel:"CONTINUAR A ESCENA 4"},
+
+/* ESCENA 4 — NICHOLAS Y ROSSI */
+
+rossiArrival:{story:g=>`
+<p><span class="muted">21:__ · Casa de Matthew</span></p>
+<p>Nicholas y Rossi llegaron finalmente a la casa de Matthew. Nicholas caminaba unos pasos por delante, con la mirada fija en la entrada.</p>
+${g.sophia_broke_window?`
+<p>Antes de llegar a la puerta, Rossi notó algo extraño: una de las ventanas de la planta baja tenía el vidrio roto. Había fragmentos alrededor del marco y un hueco oscuro detrás.</p>
+<p class="dialogue">—Nicholas... mirá eso.</p>
+<p>Él apenas giró la cabeza.</p>
+<p class="dialogue">—¿Qué cosa?</p>
+<p class="dialogue">—La ventana. Está rota.</p>
+<p>Nicholas la observó unos segundos, pero enseguida volvió a mirar la entrada.</p>
+`:g.sophia_window_opened||g.sophia_escape==="upstairs"?`
+<p>Rossi levantó la mirada hacia el segundo piso. Una de las ventanas estaba abierta.</p>
+<p class="dialogue">—¿Esa ventana estaba abierta antes?</p>
+<p>Nicholas miró hacia arriba, aunque no consiguió distinguir demasiado desde la calle.</p>
+<p class="dialogue">—No sé. Vamos.</p>
+`:`
+<p>Desde afuera, la casa parecía tranquila. No había nada a simple vista que explicara por qué Nicholas estaba tan alterado.</p>
+`}
+<p>Él se detuvo frente a la entrada. Tenía el celular en una mano y las llaves en la otra.</p>
+<p>Rossi se quedó a su lado. Por primera vez desde que habían salido, ninguno de los dos dijo nada.</p>
+<p>Nicholas miró la puerta.</p>
+<p>Podía llamar a Matthew para que saliera o acercarse sin anunciarse.</p>`,
+decision:"DECISIÓN 1 — ¿CÓMO SE ACERCA NICHOLAS?",
+choices:[
+["A. Gritar el nombre de Matthew.","rossiArrivalCall",true],
+["B. Acercarse en silencio.","rossiArrivalCall",false]
+]},
+
+rossiKnockNoise:{story:`
+<p>Nicholas levantó la voz desde la entrada.</p>
+<p class="dialogue">—¡MATTHEW!</p>
+<p>El llamado se perdió unos instantes en el silencio de la casa.</p>
+<p>Entonces, desde la planta alta, llegó un ruido.</p>
+<p>Unos golpeteos secos, separados entre sí, como si algo estuviera chocando contra una superficie.</p>
+<p>Rossi levantó la cabeza de inmediato.</p>
+<p class="dialogue">—¿Escuchaste eso?</p>
+<p>Nicholas se quedó mirando hacia las ventanas del segundo piso.</p>
+<p class="dialogue">—Sí.</p>
+<p>El ruido no volvió a repetirse. La casa quedó en silencio otra vez, pero ninguno de los dos parecía tranquilo.</p>`,
+continueLabel:"ACERCARSE A LA PUERTA"},
+
+rossiConversation:{story:`
+<p>Rossi se acercó un poco más a Nicholas. La casa le daba una sensación difícil de explicar. Había algo en el silencio, en las ventanas y en la forma en que él miraba la entrada que no terminaba de convencerla.</p>
+<p class="dialogue">—Nicholas, no me gusta esto.</p>
+<p>Él no apartó la vista de la puerta.</p>
+<p class="dialogue">—No empieces.</p>
+<p class="dialogue">—No, escuchame. Esta casa me da mala espina. No sabemos qué está pasando adentro.</p>
+<p>Nicholas apretó la mandíbula.</p>
+<p class="dialogue">—Por favor, Rossi. No ahora.</p>
+<p>Ella se cruzó de brazos, cada vez más molesta.</p>
+<p class="dialogue">—Entonces prometeme que me vas a proteger. Por lo que más quieras en el mundo, Nicholas. No me dejes sola si pasa algo.</p>
+<p>Nicholas finalmente se dio vuelta para mirarla.</p>
+<p>Estaba preocupado, tenso y cada vez tenía menos paciencia. Rossi esperaba una respuesta.</p>`,
+decision:"DECISIÓN 2 — ¿CÓMO RESPONDE NICHOLAS?",
+choices:[
+["A. Responder enojado.","rossiNicholasReply","angry"],
+["B. Responder con normalidad.","rossiNicholasReply","normal"]
+]},
+
+rossiAngry:{story:`
+<p>Nicholas soltó el aire por la nariz y la miró con evidente fastidio.</p>
+<p class="dialogue">—¡Rossi, mi hermano está desaparecido! ¿Podés dejar de pensar por un segundo que todo se trata de vos?</p>
+<p>Rossi se quedó mirándolo, dolida por la forma en que le había hablado.</p>
+<p class="dialogue">—No te estoy pidiendo que te olvides de Benjamin. Te estoy pidiendo que no te olvides de mí.</p>
+<p>Nicholas apartó la mirada. La discusión no había hecho más que aumentar la tensión entre los dos.</p>
+<p>Rossi negó con la cabeza, todavía enojada.</p>
+<p class="dialogue">—Más te vale preocuparte por mí también si me pasa algo.</p>`,
+continueLabel:"ACERCARSE A LA PUERTA"},
+
+rossiNormal:{story:`
+<p>Nicholas bajó un poco el tono.</p>
+<p class="dialogue">—Estoy preocupado por mi hermano, Rossi. No sé dónde está ni qué le pasó. Necesito que entiendas eso.</p>
+<p>Rossi lo miró unos segundos. La explicación no pareció tranquilizarla; por el contrario, terminó de enojarla.</p>
+<p class="dialogue">—¡Y vos necesitás entender que yo también estoy acá!</p>
+<p>Se acercó un poco más.</p>
+<p class="dialogue">—Más te vale preocuparte por mí también si me pasa algo.</p>
+<p>Nicholas no respondió. Volvió a mirar la puerta.</p>`,
+continueLabel:"ACERCARSE A LA PUERTA"},
+
+rossiDoor:{story:`
+<p>Nicholas se acercó a la puerta y golpeó con fuerza.</p>
+<p class="dialogue">—¡Matthew, hijo de puta, abrí la puerta!</p>
+<p>Esperó apenas unos segundos.</p>
+<p>Desde el interior comenzaron a escucharse gritos. No se entendían las palabras, pero era evidente que algo estaba pasando adentro.</p>
+<p>Nicholas se quedó inmóvil. La preocupación en su cara se transformó en desesperación.</p>
+<p>Se acercó todavía más a la puerta y levantó la voz.</p>
+<p class="dialogue">—¿Benjamin? ¿Benjamin, me oís? ¡Soy Nicholas, estoy acá!</p>
+<p>Rossi lo observó. Nunca lo había escuchado llamar a su hermano de esa manera.</p>
+<p>Del otro lado de la puerta, la voz de Nicholas llegó hasta la planta alta.</p>
+<p>Benjamin la escuchó. El miedo de que algo le ocurriera a su hermano lo hizo reaccionar contra Matthew. En medio del forcejeo, consiguió apartarse y huyó por la ventana del segundo piso.</p>
+<p>El vidrio se rompió con un estruendo que sacudió el silencio de la casa.</p>
+<p>Nicholas miró hacia arriba, sin entender qué acababa de ocurrir.</p>
+<p>Rossi retrocedió un paso.</p>
+<p>El silencio que siguió fue todavía peor.</p>
+<p>Nicholas volvió a mirar la puerta. Ya no estaba dispuesto a esperar.</p>`,
+decision:"DECISIÓN 3 — ¿QUÉ HACE ROSSI?",
+choices:[
+["A. Insistir en que Nicholas no rompa la puerta.","rossiDoorChoice","insist"],
+["B. Ayudarlo a derribar la puerta.","rossiDoorChoice","help"]
+]},
+
+rossiHelpDoor:{story:`
+<p>Rossi se acercó a Nicholas.</p>
+<p class="dialogue">—Está bien. Te ayudo.</p>
+<p>Los dos se prepararon y empujaron juntos. La puerta resistió al principio, pero finalmente cedió.</p>
+<p>Nicholas entró primero y Rossi lo siguió.</p>
+<p>La casa quedó abierta detrás de ellos.</p>
+<div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI ENTRÓ A LA CASA</div>`,
+ending:true},
+
+rossiHit:{story:`
+<p>Rossi se interpuso para intentar detenerlo.</p>
+<p class="dialogue">—¡Nicholas, pará! ¡No la rompas!</p>
+<p>Él estaba demasiado alterado para escucharla. En medio del forcejeo, hizo un movimiento brusco para apartarla y terminó golpeándola.</p>
+<p>Rossi retrocedió, llevándose una mano al lugar del impacto. Se quedó quieta, sorprendida por lo que acababa de pasar.</p>
+<p>Nicholas la miró apenas un instante, pero no se detuvo.</p>
+<p>La relación entre los dos acababa de cambiar de una manera que ya no podía deshacerse.</p>
+<div class="end-note">EFECTO MARIPOSA</div>`,
+continueLabel:"CONTINUAR"},
+
+rossiDoorAlone:{story:`
+<p>Rossi intentó detenerlo, pero Nicholas no cambió de idea.</p>
+<p class="dialogue">—¡Nicholas, esperá!</p>
+<p>Él se apartó y siguió intentando abrirse paso.</p>
+<p>Después de varios intentos, consiguió derribar la puerta por su cuenta.</p>
+<p>Nicholas entró en la casa. Rossi permaneció del lado de afuera, frente a la entrada abierta.</p>
+<p>Él se dio vuelta para mirarla.</p>
+<p class="dialogue">—¿Venís?</p>`,
+continueLabel:"DECIDIR SI ENTRA ROSSI"},
+
+rossiEntryChoice:{story:`
+<p>Nicholas ya había entrado. Desde el umbral, Rossi podía ver parte del interior de la casa, pero no sabía qué iba a encontrar si lo seguía.</p>
+<p>Tenía que decidir si entraba con él o si se quedaba afuera.</p>`,
+decision:"DECISIÓN 4 — ¿QUÉ HACE ROSSI?",
+choices:[
+["A. Entrar a la casa con Nicholas.","rossiEntry","enter"],
+["B. Quedarse afuera.","rossiEntry","outside"]
+]},
+
+rossiEnter:{story:`
+<p>Rossi miró una vez más hacia el interior y finalmente cruzó la puerta.</p>
+<p>Nicholas no esperó. Se internó en la casa y ella fue detrás de él.</p>
+<p>Ahora los dos estaban adentro.</p>
+<p>Rossi no sabía qué había ocurrido en aquella casa ni qué podían encontrar, pero ya no había vuelta atrás.</p>
+<div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI ENTRÓ A LA CASA</div>`,
+ending:true},
+
+rossiOutside:{story:g=>`
+<p>Rossi no cruzó el umbral.</p>
+<p class="dialogue">—No. Yo me quedo acá.</p>
+<p>Nicholas la miró desde el interior, pero no insistió. Se dio vuelta y siguió avanzando por la casa.</p>
+<p>Rossi permaneció afuera, junto a la puerta que acababan de derribar.</p>
+${g.rossi_golpe?`
+<p>El golpe que había recibido seguía siendo visible. No iba a ser fácil explicar lo ocurrido sin que alguien sospechara.</p>
+`:`
+<p>No tenía ninguna marca visible que la relacionara con el forcejeo de la puerta. Si necesitaba explicar por qué se había quedado afuera, todavía podía sostener su versión.</p>
+`}
+<div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI SE QUEDÓ AFUERA</div>`,
+ending:true}
 
 };
 
@@ -757,7 +931,13 @@ johnnyTease:"johnnyArrival",
 johnnyCalm:"johnnyArrival",
 johnnyArrival:"johnnyWait",
 johnnyWait:"johnnyMeet",
-johnnyWindowEffect:"johnnyEnd"
+johnnyWindowEffect:"johnnyEnd",
+johnnyEnd:"rossiArrival",
+rossiKnockNoise:"rossiConversation",
+rossiAngry:"rossiDoor",
+rossiNormal:"rossiDoor",
+rossiDoorAlone:"rossiEntryChoice",
+rossiHit:"rossiEntryChoice"
 };
 
 /* GUARDADO */
@@ -781,6 +961,7 @@ saveGame();
 return true;
 }
 game={...initialGame(),...loaded};
+if(loaded.butterfly_effect_seen)game.butterfly_glass_seen=true;
 return true;
 }catch(error){
 localStorage.removeItem(SAVE_KEY);
@@ -816,7 +997,7 @@ renderStep();
 window.scrollTo(0,0);
 }
 function startNewGame(){
-stopQteTimer();
+   stopQteTimer();
 game=initialGame();
 saveGame();
 showGame();
@@ -873,14 +1054,25 @@ callback();
 
 /* EFECTO ESPECIAL DE LAS MARIPOSAS */
 
-function showSpecialButterfly(callback){
+function showSpecialButterfly(kind,callback){
 const overlay=document.getElementById("butterflyEffect");
+   const phrase=overlay.querySelector("p");
+if(kind==="hit"){
+phrase.innerHTML="EFECTO MARIPOSA<br>UN GOLPE CAMBIÓ LO QUE OCURRIRÁ DESPUÉS.";
+}else{
+phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.";
+}
 decisionLocked=true;
 overlay.classList.add("active");
+clearTimeout(specialButterflyTimeout);
 specialButterflyTimeout=setTimeout(()=>{
 overlay.classList.remove("active");
 decisionLocked=false;
+if(kind==="hit")game.butterfly_hit_seen=true;
+else{
+game.butterfly_glass_seen=true;
 game.butterfly_effect_seen=true;
+}
 saveGame();
 callback();
 },3000);
@@ -903,6 +1095,12 @@ const next=document.getElementById("nextButton");
 const label=document.getElementById("sceneLabel");
 
 if([
+"rossiArrival","rossiKnockNoise","rossiConversation","rossiAngry","rossiNormal",
+"rossiDoor","rossiHelpDoor","rossiHit","rossiDoorAlone","rossiEntryChoice",
+"rossiEnter","rossiOutside"
+].includes(game.phase)){
+label.textContent="PRÓLOGO · ESCENA 4";
+}else if([
 "johnnyStart","johnnyFriends","johnnyTease","johnnyCalm",
 "johnnyArrival","johnnyWait","johnnyMeet","johnnyWindowEffect","johnnyEnd"
 ].includes(game.phase)){
@@ -997,6 +1195,7 @@ if(value==="door")game.phase="sophiaDoor";
 else if(value==="window")game.phase="sophiaWindow";
 else if(value==="upstairs"){
 game.sophia_heard_voice=true;
+game.sophia_window_opened=true;
 addVargasSuspicion(1);
 game.phase="sophiaUpstairs";
 }
@@ -1011,9 +1210,63 @@ game.johnny_decision=value;
 game.johnny_friends_fled=value==="burlarse";
 game.phase=value==="burlarse"?"johnnyTease":"johnnyCalm";
 }
+else if(type==="rossiArrivalCall"){
+game.rossi_grito=value;
+game.phase=value?"rossiKnockNoise":"rossiConversation";
+}
+else if(type==="rossiNicholasReply"){
+game.rossi_respuesta_nicholas=value;
+if(value==="angry"){
+const loss=game.relacion_rossi_nicholas<=2?2:1;
+game.relacion_rossi_nicholas=Math.max(1,game.relacion_rossi_nicholas-loss);
+game.phase="rossiAngry";
+}else{
+game.phase="rossiNormal";
+}
+}
+else if(type==="rossiDoorChoice"){
+game.benjamin_escapo_ventana_superior=true;
+if(value==="help"){
+game.rossi_ayudo_puerta=true;
+game.rossi_insistio_puerta=false;
+game.rossi_entro_casa=true;
+game.rossi_se_quedo_afuera=false;
+game.rossi_interrogatorio_verdad_forzada=true;
+game.rossi_interrogatorio_mentira_creida=false;
+game.phase="rossiHelpDoor";
+}else{
+game.rossi_insistio_puerta=true;
+game.rossi_ayudo_puerta=false;
+game.relacion_rossi_nicholas=Math.max(1,game.relacion_rossi_nicholas-1);
+game.rossi_golpe=game.relacion_rossi_nicholas<=2;
+game.phase=game.rossi_golpe?"rossiHit":"rossiDoorAlone";
+}
+}
+else if(type==="rossiEntry"){
+if(value==="enter"){
+game.rossi_entro_casa=true;
+game.rossi_se_quedo_afuera=false;
+game.rossi_interrogatorio_verdad_forzada=true;
+game.rossi_interrogatorio_mentira_creida=false;
+game.phase="rossiEnter";
+}else{
+game.rossi_entro_casa=false;
+game.rossi_se_quedo_afuera=true;
+game.rossi_interrogatorio_verdad_forzada=false;
+game.rossi_interrogatorio_mentira_creida=!game.rossi_golpe;
+game.phase="rossiOutside";
+}
+}
 
 saveGame();
 showButterflyTransition(()=>{
+if(game.phase==="rossiHit"&&!game.butterfly_hit_seen){
+showSpecialButterfly("hit",()=>{
+renderStep();
+window.scrollTo(0,0);
+});
+return;
+}
 renderStep();
 window.scrollTo(0,0);
 });
@@ -1106,6 +1359,17 @@ if(game.sospecha_vargas===1)return"doubts";
 return"believes";
 }
 
+/* Resultado que utilizará el interrogatorio de Rossi cuando se incorpore. */
+function getRossiInterrogationState(){
+if(game.rossi_entro_casa===true){
+return{truthForced:true,lieBelieved:false,reason:"rossi_entered"};
+}
+if(game.rossi_se_quedo_afuera){
+return{truthForced:false,lieBelieved:!game.rossi_golpe,reason:game.rossi_golpe?"visible_injury":"stayed_outside"};
+}
+return{truthForced:false,lieBelieved:null,reason:"not_decided"};
+}
+
 /* AVANCE ENTRE ESCENAS */
 
 function nextStep(){
@@ -1114,10 +1378,10 @@ if(decisionLocked)return;
 /* Al terminar el encuentro de Jhonny y Kally,
    se comprueba si Sophia rompió el vidrio con el ladrillo. */
 if(game.phase==="johnnyMeet"){
-if(game.sophia_broke_window&&!game.butterfly_effect_seen){
+if(game.sophia_broke_window&&!game.butterfly_glass_seen){
 game.phase="johnnyWindowEffect";
 saveGame();
-showSpecialButterfly(()=>{
+showSpecialButterfly("glass",()=>{
 renderStep();
 window.scrollTo(0,0);
 });
