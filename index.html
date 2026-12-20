@@ -160,12 +160,12 @@ footer {
 .story {
   color: #ddd3d5;
   font-size: 16px;
-  line-height: 2;
+  line-height: 1.8;
   white-space: pre-line;
 }
 
 .story p {
-  margin: 0 0 20px;
+  margin: 0 0 13px;
 }
 
 .story .dialogue {
@@ -178,7 +178,7 @@ footer {
 }
 
 .decision-title {
-  margin: 35px 0 20px;
+  margin: 30px 0 18px;
   padding-top: 22px;
   border-top: 1px solid #49232d;
   color: #b66b79;
@@ -209,7 +209,7 @@ footer {
 }
 
 .phone {
-  margin: 30px 0;
+  margin: 25px 0;
   padding: 22px;
   background: #151014;
   border: 1px solid #57303a;
@@ -277,10 +277,7 @@ footer {
   </div>
 
   <section id="home">
-
-    <p class="eyebrow">
-      ALGUNOS SECRETOS NUNCA MUEREN
-    </p>
+    <p class="eyebrow">ALGUNOS SECRETOS NUNCA MUEREN</p>
 
     <h1>
       WEST
@@ -299,11 +296,9 @@ footer {
     <p class="description">
       MISTERIO · INVESTIGACIÓN · SUPERVIVENCIA
     </p>
-
   </section>
 
   <section id="about">
-
     <p class="eyebrow">BIENVENIDO A WESTBRIDGE</p>
 
     <h2>Todo tiene un comienzo.</h2>
@@ -332,28 +327,25 @@ footer {
     </button>
 
     <button class="back" onclick="goBack()">VOLVER</button>
-
   </section>
 
   <section id="game">
-
     <div class="game-heading">
       <h2>WESTBRIDGE</h2>
       <p>PRÓLOGO</p>
     </div>
 
     <div class="story" id="story"></div>
-
     <div id="choices"></div>
 
-    <button id="nextButton" class="continue" style="display:none" onclick="nextStep()">
+    <button id="nextButton" class="continue"
+      style="display:none" onclick="nextStep()">
       CONTINUAR
     </button>
 
     <button class="back" onclick="returnToMenu()">
       VOLVER AL MENÚ
     </button>
-
   </section>
 
   <footer id="footer">
@@ -365,18 +357,23 @@ footer {
 <script>
 const SAVE_KEY = "westbridge_prologo_save";
 
-let game = {
-  step: 0,
-  ropa_rossi: null,
-  relacion_rossi_nicholas: 5,
-  rossi_insistio: false,
-  rossi_acompana: false,
-  rossi_rechazo: false,
-  decision3: null
-};
+function initialGame() {
+  return {
+    phase: "outfit",
+    ropa_rossi: null,
+    relacion_rossi_nicholas: 5,
+    rossi_insistio: false,
+    rossi_acompana: false,
+    rossi_rechazo: false,
+    decision3: null
+  };
+}
 
-const steps = [
-  {
+let game = initialGame();
+
+const scenes = {
+
+  outfit: {
     story: `
       <p>La habitación estaba iluminada únicamente por la luz cálida de una lámpara sobre el escritorio.</p>
 
@@ -395,7 +392,7 @@ const steps = [
     ]
   },
 
-  {
+  call: {
     story: `
       <p>Rossi terminó de cambiarse y salió de su habitación.</p>
 
@@ -470,13 +467,47 @@ const steps = [
     ]
   },
 
-  {
-    story: "",
-    decision: null,
-    choices: []
+  insist: {
+    story: `
+      <p>Rossi siguió insistiendo, sin darse cuenta de que Nicholas estaba llegando al límite de su paciencia.</p>
+
+      <p class="dialogue">—Dale, Nicholas. ¿Qué pasó? No me podés dejar así.</p>
+
+      <p>Nicholas se apartó de ella.</p>
+
+      <p class="dialogue">—¡Porque no entendés que acabo de enterarme de algo que puede ser muy importante!</p>
+
+      <p>Rossi dejó de insistir.</p>
+
+      <p>Nicholas bajó la mirada. Pareció arrepentirse enseguida de haberle levantado la voz.</p>
+
+      <p class="dialogue">—Perdón. No tendría que haberte hablado así.</p>
+
+      <p>Se pasó una mano por la cara.</p>
+
+      <p class="dialogue">—Es que no sé cómo explicarte lo que está pasando.</p>
+    `
   },
 
-  {
+  noInsist: {
+    story: `
+      <p>Rossi finalmente dejó de insistir y se apartó un poco.</p>
+
+      <p class="dialogue">—Está bien. Cuando quieras contarme, me contás.</p>
+
+      <p>Se sentó en el sillón y esperó.</p>
+
+      <p>Nicholas la miró durante unos segundos.</p>
+
+      <p class="dialogue">—Gracias.</p>
+
+      <p>Se quedó de pie, todavía con el celular en la mano.</p>
+
+      <p class="dialogue">—Quiero contarte, pero ni siquiera entiendo qué está pasando.</p>
+    `
+  },
+
+  brother: {
     story: `
       <p>El hermano de Nicholas.</p>
 
@@ -570,33 +601,11 @@ const steps = [
 
       <p>Rossi permaneció en el living.</p>
 
-      <p>No le gustaba la idea de ir a buscar a Matthew. Conocía la relación que ambos tenían y sabía que no hacía falta demasiado para que terminaran discutiendo.</p>
+      <p>Conocía la relación que ambos tenían y sabía que no hacía falta demasiado para que terminaran discutiendo.</p>
 
       <p>Pero también entendía que Benjamin era importante para Nicholas.</p>
 
       <p class="dialogue">—Rossi, ¿venís?</p>
-
-      <p>Ella lo miró.</p>
-
-      <p class="dialogue">—No sé si es buena idea.</p>
-
-      <p>Nicholas soltó una pequeña risa sin humor.</p>
-
-      <p class="dialogue">—¿En serio?</p>
-
-      <p class="dialogue">—No sabemos qué pasó. Capaz hay una explicación.</p>
-
-      <p class="dialogue">—¿Una explicación para que tenga una foto de mi hermano?</p>
-
-      <p class="dialogue">—No dije eso.</p>
-
-      <p class="dialogue">—Entonces, ¿qué estás diciendo?</p>
-
-      <p>Rossi se quedó callada.</p>
-
-      <p>Nicholas abrió la puerta.</p>
-
-      <p class="dialogue">—Voy a ir igual.</p>
     `,
     decision: "DECISIÓN 3 — ¿QUÉ HACE ROSSI?",
     choices: [
@@ -606,16 +615,102 @@ const steps = [
     ]
   },
 
-  {
+  accept: {
     story: `
-      <p>Rossi terminó de prepararse para salir. Agarró sus cosas y tomó el celular.</p>
+      <p class="dialogue">—Está bien. Voy con vos.</p>
+
+      <p>Nicholas la miró, algo sorprendido.</p>
+
+      <p class="dialogue">—¿Sí?</p>
+
+      <p class="dialogue">—Sí. Pero no quiero que vayas a buscar pelea.</p>
+
+      <p class="dialogue">—No voy a buscar pelea. Solo quiero respuestas.</p>
+
+      <p>Rossi agarró sus cosas y se dirigió hacia la puerta. Nicholas esperó a que estuviera lista.</p>
+    `
+  },
+
+  hesitate: {
+    story: `
+      <p class="dialogue">—No sé, Nicholas. No me convence ir ahora.</p>
+
+      <p>Nicholas se dio vuelta para mirarla.</p>
+
+      <p class="dialogue">—¿Qué es lo que no te convence?</p>
+
+      <p class="dialogue">—Que vayas así. Estás enojado y no sabés qué vas a encontrar.</p>
+
+      <p class="dialogue">—Mi hermano está desaparecido, Rossi.</p>
+
+      <p class="dialogue">—Lo sé.</p>
+
+      <p class="dialogue">—Entonces no entiendo qué estamos discutiendo.</p>
+
+      <p>Nicholas esperó unos segundos.</p>
+
+      <p class="dialogue">—Hacé lo que quieras. Yo voy.</p>
+
+      <p>Rossi lo miró y finalmente respondió.</p>
+
+      <p class="dialogue">—Esperá. Voy con vos.</p>
+
+      <p>Nicholas no dijo nada. Salió primero y Rossi lo siguió.</p>
+    `
+  },
+
+  refuse: {
+    story: `
+      <p class="dialogue">—No. Yo no voy a meterme en tus problemas con Matthew.</p>
+
+      <p>Nicholas se quedó mirándola.</p>
+
+      <p class="dialogue">—¿Mis problemas?</p>
+
+      <p class="dialogue">—Sabés perfectamente a qué me refiero.</p>
+
+      <p class="dialogue">—Estamos hablando de mi hermano.</p>
+
+      <p class="dialogue">—Y yo no tengo nada que ver con eso.</p>
+
+      <p class="dialogue">—Está bien. Entonces quedate.</p>
+
+      <p>Nicholas hizo una pausa.</p>
+
+      <p class="dialogue">—No, en serio. Quedate. No voy a obligarte a venir.</p>
+
+      <p class="dialogue">—Pero después no me vengas con que nunca te cuento nada.</p>
+
+      <p>Rossi se quedó callada.</p>
+
+      <p>Nicholas salió y cerró la puerta.</p>
+
+      <p>Rossi permaneció quieta unos instantes. Después agarró sus cosas y salió detrás de él.</p>
+
+      <p class="dialogue">—¡Nicholas!</p>
+
+      <p>Él se detuvo y se dio vuelta.</p>
+
+      <p class="dialogue">—¿Qué?</p>
+
+      <p class="dialogue">—Voy con vos.</p>
+
+      <p>Nicholas la miró unos segundos.</p>
+
+      <p class="dialogue">—Hacé lo que quieras.</p>
+    `
+  },
+
+  message: {
+    story: `
+      <p>Rossi todavía estaba en su casa. Se levantó, agarró su celular y se preparó para salir.</p>
 
       <p>Abrió la conversación con Kally.</p>
     `,
     phone: true
   },
 
-  {
+  exit: {
     story: `
       <p>Rossi guardó el celular.</p>
 
@@ -630,7 +725,8 @@ const steps = [
     `,
     ending: true
   }
-];
+
+};
 
 function saveGame() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(game));
@@ -642,7 +738,17 @@ function loadGame() {
   if (!saved) return false;
 
   try {
-    game = JSON.parse(saved);
+    const loaded = JSON.parse(saved);
+
+    // Si existe un guardado de la versión anterior,
+    // se inicia esta versión desde el comienzo.
+    if (!loaded.phase || !scenes[loaded.phase]) {
+      game = initialGame();
+      saveGame();
+      return true;
+    }
+
+    game = { ...initialGame(), ...loaded };
     return true;
   } catch (error) {
     localStorage.removeItem(SAVE_KEY);
@@ -686,16 +792,7 @@ function showGame() {
 }
 
 function startNewGame() {
-  game = {
-    step: 0,
-    ropa_rossi: null,
-    relacion_rossi_nicholas: 5,
-    rossi_insistio: false,
-    rossi_acompana: false,
-    rossi_rechazo: false,
-    decision3: null
-  };
-
+  game = initialGame();
   saveGame();
   showGame();
 }
@@ -720,12 +817,14 @@ function returnToMenu() {
   document.getElementById("top").style.display = "block";
   document.getElementById("footer").style.display = "block";
   document.getElementById("about").style.display = "block";
+
   updateMenuButtons();
   window.scrollTo(0, 0);
 }
 
 function renderStep() {
-  const current = steps[game.step];
+  const current = scenes[game.phase];
+
   const story = document.getElementById("story");
   const choices = document.getElementById("choices");
   const next = document.getElementById("nextButton");
@@ -744,13 +843,6 @@ function renderStep() {
         <div class="phone-time">20:33 · Enviado</div>
       </div>
     `;
-    next.style.display = "block";
-    return;
-  }
-
-  if (current.ending) {
-    next.style.display = "none";
-    return;
   }
 
   if (current.decision) {
@@ -770,49 +862,56 @@ function renderStep() {
     });
   }
 
+  if (current.ending) return;
+
   if (!current.choices || current.choices.length === 0) {
     next.style.display = "block";
   }
 }
 
 function choose(type, value) {
+
   if (type === "ropa") {
     game.ropa_rossi = value;
-    game.step = 1;
+    game.phase = "call";
   }
 
-  if (type === "insistir") {
+  else if (type === "insistir") {
     game.rossi_insistio = value;
 
     if (value) {
       game.relacion_rossi_nicholas = Math.max(
-        1, game.relacion_rossi_nicholas - 1
+        1,
+        game.relacion_rossi_nicholas - 1
       );
 
-      game.step = 2;
+      game.phase = "insist";
     } else {
-      game.step = 3;
+      game.phase = "noInsist";
     }
   }
 
-  if (type === "decision3") {
+  else if (type === "decision3") {
     game.decision3 = value;
     game.rossi_acompana = true;
 
-    if (value === "C") {
-      game.rossi_rechazo = true;
-      game.relacion_rossi_nicholas = Math.max(
-        1, game.relacion_rossi_nicholas - 2
-      );
-      game.step = 5;
-    }
-
     if (value === "A") {
-      game.step = 5;
+      game.phase = "accept";
     }
 
-    if (value === "B") {
-      game.step = 4;
+    else if (value === "B") {
+      game.phase = "hesitate";
+    }
+
+    else if (value === "C") {
+      game.rossi_rechazo = true;
+
+      game.relacion_rossi_nicholas = Math.max(
+        1,
+        game.relacion_rossi_nicholas - 2
+      );
+
+      game.phase = "refuse";
     }
   }
 
@@ -822,17 +921,23 @@ function choose(type, value) {
 }
 
 function nextStep() {
-  if (game.step === 1) {
-    game.step = 4;
-  } else if (game.step === 2 || game.step === 3) {
-    game.step = 4;
-  } else if (game.step === 4) {
-    game.step = 5;
-  } else if (game.step === 5) {
-    game.step = 6;
-  } else {
-    return;
-  }
+
+  const transitions = {
+    insist: "brother",
+    noInsist: "brother",
+
+    accept: "message",
+    hesitate: "message",
+    refuse: "message",
+
+    message: "exit"
+  };
+
+  const nextPhase = transitions[game.phase];
+
+  if (!nextPhase) return;
+
+  game.phase = nextPhase;
 
   saveGame();
   renderStep();
