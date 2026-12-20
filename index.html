@@ -140,8 +140,14 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 
 <div id="butterflyTransition"><div class="butterfly">🦋</div></div>
 <div id="butterflyEffect">
-<div class="butterflies">🦋　🦋　🦋</div>
-<p>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.</p>
+<div class="butterflies"> <div class="butterflies">
+    <div class="butterfly-row">
+        <span>🦋</span>
+        <span>🦋</span>
+    </div>
+    <div class="butterfly-bottom">🦋</div>
+</div>  </div>
+<p>UNA DECISIÓN DESEMBOCA<br.>EN UNA CONSECUENCIA</br.></br.></p>
 </div>
 <footer id="footer">WESTBRIDGE · UNA HISTORIA DE DECISIONES</footer>
 </main>
@@ -962,9 +968,9 @@ continueLabel:"CONTINUAR A ESCENA 6"},
 
 scene6Start:{story:`
 <p><span class="muted">21:26 · Exterior de un kiosco</span></p>
-<p>Carl estaba dentro de un kiosco, a punto de comprar algo antes de dirigirse a la casa de Matthew. Mientras esperaba, el teléfono vibró con una notificación del sistema de cámaras de seguridad.</p>
-<p>La notificación, recibida a las 21:15, indicaba que una de las cámaras había detectado movimiento en la parte trasera de la propiedad.</p>
-<p>El padre de Matthew le había confiado a Carl la instalación y el mantenimiento del sistema. Carl había colocado personalmente las cámaras y todavía conservaba el acceso.</p>
+<p>Carl estaba dentro de un kiosco, a punto de comprar algo antes de dirigirse a su casa nuevamente. Mientras esperaba, el teléfono vibró con una notificación del sistema de cámaras de seguridad.</p>
+<p>La notificación, recibida a las 21:15, indicaba que una de las cámaras había detectado movimiento en la parte trasera de la propiedad de Matthew, los Holleman.</p>
+<p>la madre de Matthew le había confiado a Carl la instalación y el mantenimiento del sistema. Carl había colocado personalmente las cámaras y todavía conservaba el acceso.</p>
 <p>Abrió la grabación. La imagen mostraba el patio trasero, apenas iluminado. Al principio no había nadie.</p>
 <p>Entonces apareció una figura vestida completamente de negro. Llevaba algo parecido a una máscara y se acercó desde atrás de la casa hasta entrar en la propiedad.</p>
 <p>Carl amplió la imagen y volvió a reproducir el fragmento, pero no consiguió reconocer a la persona.</p>
@@ -1220,11 +1226,11 @@ function showSpecialButterfly(kind,callback){
 const overlay=document.getElementById("butterflyEffect");
    const phrase=overlay.querySelector("p");
 if(kind==="hit"){
-phrase.innerHTML="EFECTO MARIPOSA<br>UN GOLPE CAMBIÓ LO QUE OCURRIRÁ DESPUÉS.";
+phrase.innerHTML="EFECTO MARIPOSA<br>INSISTES MUCHO, DESCUBRES FINALMENTE QUIEN ES.";
 }else if(kind==="scene5"){
-phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN EN LA CASA TE HA ALCANZADO.";
+phrase.innerHTML="EFECTO MARIPOSA<br>DEJARLO ENTRAR, PERO TAMBIEN A TU CORAZÓN.";
 }else{
-phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.";
+phrase.innerHTML="EFECTO MARIPOSA<br>MUCHAS FORMAS DE HUIR<br>Y LA MAS DESTRUCTIVA FUISTE A ELEGIR.";
 }
 decisionLocked=true;
 overlay.classList.add("active");
