@@ -36,7 +36,7 @@ body {
   font: 10px Arial, sans-serif;
   letter-spacing: 4px;
   color: #a58b90;
-  margin-bottom: 65px;
+  margin-bottom: 45px;
   line-height: 2;
 }
 
@@ -77,14 +77,19 @@ h1 span {
 button {
   display: block;
   width: 100%;
-  max-width: 270px;
-  margin: 40px auto 0;
-  padding: 18px;
+  max-width: 320px;
+  margin: 25px auto 0;
+  padding: 17px;
   background: #421923;
   border: 1px solid #75404a;
   color: white;
   font: 11px Arial, sans-serif;
   letter-spacing: 3px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #63303d;
 }
 
 .description {
@@ -106,6 +111,7 @@ footer {
 #about {
   display: none;
   max-width: 500px;
+  width: 100%;
   line-height: 1.9;
 }
 
@@ -123,6 +129,142 @@ footer {
 .back {
   background: transparent;
 }
+
+#game {
+  display: none;
+  width: 100%;
+  max-width: 650px;
+  text-align: left;
+  padding-bottom: 35px;
+}
+
+.game-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.game-heading h2 {
+  font-size: 25px;
+  font-weight: normal;
+  letter-spacing: 4px;
+  color: #eee8e9;
+}
+
+.game-heading p {
+  margin-top: 10px;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 4px;
+  color: #914653;
+}
+
+.story {
+  color: #ddd3d5;
+  font-size: 16px;
+  line-height: 2;
+  white-space: pre-line;
+}
+
+.story p {
+  margin: 0 0 20px;
+}
+
+.story .dialogue {
+  color: #f0e7e9;
+}
+
+.story .muted {
+  color: #a58b90;
+  font-style: italic;
+}
+
+.decision-title {
+  margin: 35px 0 20px;
+  padding-top: 22px;
+  border-top: 1px solid #49232d;
+  color: #b66b79;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 3px;
+  line-height: 1.8;
+}
+
+.choice {
+  max-width: none;
+  margin: 12px 0;
+  padding: 17px 18px;
+  text-align: left;
+  background: #1b1015;
+  border: 1px solid #512631;
+  color: #e8dcdf;
+  font: 14px Georgia, serif;
+  letter-spacing: .3px;
+  line-height: 1.6;
+}
+
+.choice:active {
+  background: #421923;
+}
+
+.continue {
+  margin-top: 35px;
+}
+
+.phone {
+  margin: 30px 0;
+  padding: 22px;
+  background: #151014;
+  border: 1px solid #57303a;
+  text-align: left;
+}
+
+.phone-label {
+  color: #a58b90;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.phone-message {
+  color: #eee8e9;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.phone-time {
+  color: #8b777d;
+  font: 10px Arial, sans-serif;
+  text-align: right;
+  margin-top: 15px;
+}
+
+.end-note {
+  margin-top: 35px;
+  padding-top: 25px;
+  border-top: 1px solid #49232d;
+  color: #b66b79;
+  text-align: center;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 3px;
+  line-height: 2;
+}
+
+@media (max-width: 500px) {
+  .page {
+    justify-content: flex-start;
+    padding: 30px 22px;
+  }
+
+  .top {
+    margin-bottom: 40px;
+  }
+
+  #game {
+    padding-bottom: 25px;
+  }
+
+  .story {
+    font-size: 15px;
+  }
+}
 </style>
 </head>
 
@@ -130,7 +272,7 @@ footer {
 
 <main class="page">
 
-  <div class="top">
+  <div class="top" id="top">
     UNA HISTORIA INTERACTIVA
   </div>
 
@@ -152,9 +294,7 @@ footer {
       Una decisión puede cambiarlo para siempre.
     </p>
 
-    <button onclick="showAbout()">
-      ENTRAR
-    </button>
+    <button onclick="showAbout()">ENTRAR</button>
 
     <p class="description">
       MISTERIO · INVESTIGACIÓN · SUPERVIVENCIA
@@ -179,26 +319,354 @@ footer {
       podrá escapar.
     </p>
 
-    <button onclick="begin()">
+    <button id="startButton" onclick="startNewGame()">
       COMENZAR PRÓLOGO
     </button>
 
-    <button class="back" onclick="goBack()">
-      VOLVER
+    <button id="continueButton" onclick="continueGame()" style="display:none">
+      CONTINUAR
+    </button>
+
+    <button id="newGameButton" onclick="confirmNewGame()" style="display:none">
+      NUEVA PARTIDA
+    </button>
+
+    <button class="back" onclick="goBack()">VOLVER</button>
+
+  </section>
+
+  <section id="game">
+
+    <div class="game-heading">
+      <h2>WESTBRIDGE</h2>
+      <p>PRÓLOGO</p>
+    </div>
+
+    <div class="story" id="story"></div>
+
+    <div id="choices"></div>
+
+    <button id="nextButton" class="continue" style="display:none" onclick="nextStep()">
+      CONTINUAR
+    </button>
+
+    <button class="back" onclick="returnToMenu()">
+      VOLVER AL MENÚ
     </button>
 
   </section>
 
-  <footer>
+  <footer id="footer">
     WESTBRIDGE · UNA HISTORIA DE DECISIONES
   </footer>
 
 </main>
 
 <script>
+const SAVE_KEY = "westbridge_prologo_save";
+
+let game = {
+  step: 0,
+  ropa_rossi: null,
+  relacion_rossi_nicholas: 5,
+  rossi_insistio: false,
+  rossi_acompana: false,
+  rossi_rechazo: false,
+  decision3: null
+};
+
+const steps = [
+  {
+    story: `
+      <p>La habitación estaba iluminada únicamente por la luz cálida de una lámpara sobre el escritorio.</p>
+
+      <p>Afuera, la noche comenzaba a instalarse sobre el barrio. Desde la ventana se distinguían algunas casas encendidas, el movimiento ocasional de algún auto y las luces de la calle.</p>
+
+      <p>Rossi estaba frente al espejo de cuerpo entero, observando las prendas que había dejado sobre la cama.</p>
+
+      <p>Tenía que elegir qué ponerse.</p>
+    `,
+    decision: "DECISIÓN 1 — ¿QUÉ ROPA SE PONE ROSSI?",
+    choices: [
+      ["A. Jeans oscuros, remera negra y zapatillas. Algo cómodo y sencillo.", "ropa", "A"],
+      ["B. Pantalón claro, una blusa y botas. Un conjunto más arreglado.", "ropa", "B"],
+      ["C. Pantalón de vestir, camisa y zapatos. Un estilo más formal.", "ropa", "C"],
+      ["D. Falda, suéter y botas. Algo que había elegido especialmente para esa noche.", "ropa", "D"]
+    ]
+  },
+
+  {
+    story: `
+      <p>Rossi terminó de cambiarse y salió de su habitación.</p>
+
+      <p>Nicholas estaba en el living.</p>
+
+      <p>Se encontraba de pie, cerca de la ventana, con el celular pegado a la oreja. Tenía una mano metida en el bolsillo y la otra apoyada sobre el respaldo del sillón.</p>
+
+      <p>Rossi se acercó, pero él no pareció advertirlo.</p>
+
+      <p class="dialogue">—Te estoy diciendo que no puede ser —murmuró Nicholas.</p>
+
+      <p>Del otro lado, alguien hablaba demasiado rápido como para que Rossi pudiera entenderlo.</p>
+
+      <p class="dialogue">—¿Pero estás seguro? ¿Lo viste vos?</p>
+
+      <p>Pausa.</p>
+
+      <p>Nicholas dejó de moverse.</p>
+
+      <p class="dialogue">—¿Y qué hacía una foto de mi hermano en la mochila de Matthew?</p>
+
+      <p>Rossi levantó ligeramente las cejas.</p>
+
+      <p>El nombre de Matthew no era precisamente uno que Nicholas mencionara con tranquilidad.</p>
+
+      <p class="dialogue">—No, pará. ¿Estás seguro de que era mi hermano?</p>
+
+      <p>Otra pausa.</p>
+
+      <p class="dialogue">—¿Y cómo mierda lo reconociste?</p>
+
+      <p>Nicholas se apartó de la ventana y comenzó a caminar por el living.</p>
+
+      <p class="dialogue">—Escuchame. No le digas nada a nadie todavía. Después hablamos.</p>
+
+      <p>Cortó.</p>
+
+      <p>Durante unos segundos se quedó mirando la pantalla del celular. No parecía saber qué hacer con lo que acababa de escuchar. Su expresión había cambiado por completo.</p>
+
+      <p>Rossi se acercó.</p>
+
+      <p class="dialogue">—¿Qué pasó?</p>
+
+      <p>Nicholas levantó la mirada.</p>
+
+      <p class="dialogue">—Nada. Dame un segundo.</p>
+
+      <p class="dialogue">—¿Qué?</p>
+
+      <p class="dialogue">—Un segundo, Rossi. Necesito procesar lo que acabo de escuchar.</p>
+
+      <p>Se quedó mirando el teléfono otra vez.</p>
+
+      <p>Rossi lo observó unos instantes. Después se acercó a él con una actitud bastante distinta: se le tiró encima de manera juguetona, rodeándolo con los brazos y apoyándose sobre él, casi como una nena mimada que busca llamar la atención.</p>
+
+      <p class="dialogue">—Bueno, dale. ¿Qué te pasa? ¿Qué escuchaste? Contame.</p>
+
+      <p>Nicholas apenas consiguió mantener el equilibrio.</p>
+
+      <p class="dialogue">—¡Pará, pará! —dijo, intentando apartarla un poco—. Rossi, en serio.</p>
+
+      <p class="dialogue">—No, no. Ahora me contás.</p>
+
+      <p class="dialogue">—Dame un segundo, te estoy diciendo.</p>
+
+      <p>Rossi no parecía dispuesta a dejarlo tranquilo.</p>
+    `,
+    decision: "DECISIÓN 2 — ¿CÓMO REACCIONA ROSSI?",
+    choices: [
+      ["A. Insistir.", "insistir", true],
+      ["B. No insistir.", "insistir", false]
+    ]
+  },
+
+  {
+    story: "",
+    decision: null,
+    choices: []
+  },
+
+  {
+    story: `
+      <p>El hermano de Nicholas.</p>
+
+      <p>Nicholas se quedó mirando el suelo.</p>
+
+      <p class="dialogue">—Era una foto.</p>
+
+      <p>Rossi frunció el ceño.</p>
+
+      <p class="dialogue">—¿Una foto de qué?</p>
+
+      <p class="dialogue">—De mi hermano.</p>
+
+      <p>La expresión de Nicholas cambió al pronunciar esas palabras.</p>
+
+      <p>Benjamin tenía diez años. Era su hermano menor y, aunque a veces podía ser bastante inquieto, Nicholas siempre había sido muy protector con él.</p>
+
+      <p class="dialogue">—¿Una foto de tu hermano? —preguntó Rossi.</p>
+
+      <p>Nicholas asintió.</p>
+
+      <p class="dialogue">—Un compañero me llamó recién. Estaba con Matthew y otros chicos. Dice que Matthew estaba sacando unas carpetas de la mochila y se le cayó una foto.</p>
+
+      <p class="dialogue">—¿Y?</p>
+
+      <p class="dialogue">—Era Benjamin.</p>
+
+      <p>Rossi tardó un instante en responder.</p>
+
+      <p class="dialogue">—¿Estás seguro?</p>
+
+      <p class="dialogue">—Eso fue lo que le pregunté. Me dijo que sí. Que lo reconoció enseguida.</p>
+
+      <p>Nicholas se levantó del sillón.</p>
+
+      <p class="dialogue">—No entiendo qué hacía una foto de mi hermano en las cosas de Matthew.</p>
+
+      <p class="dialogue">—¿Pero Matthew conoce a Benjamin?</p>
+
+      <p class="dialogue">—No que yo sepa.</p>
+
+      <p>Se pasó una mano por el pelo.</p>
+
+      <p class="dialogue">—Hace meses que Benjamin viene haciendo cosas raras. A veces dice cosas que no tienen sentido, se comporta distinto… No sé. Mi viejo piensa que son etapas, pero yo sé que algo pasa.</p>
+
+      <p>Rossi lo escuchaba en silencio.</p>
+
+      <p class="dialogue">—¿Y dónde está Benjamin ahora?</p>
+
+      <p>Nicholas tardó demasiado en responder.</p>
+
+      <p class="dialogue">—No sé.</p>
+
+      <p>La respuesta hizo que Rossi se incorporara.</p>
+
+      <p class="dialogue">—¿Cómo que no sabés?</p>
+
+      <p class="dialogue">—Esta mañana dijo que iba a ir a lo de unos amigos. Mi viejo tenía que trabajar, así que lo dejó salir. Pero todavía no confirmó que haya llegado.</p>
+
+      <p class="dialogue">—¿Y lo llamaron?</p>
+
+      <p class="dialogue">—Sí. No contesta.</p>
+
+      <p>Nicholas sacó nuevamente el celular y revisó la pantalla.</p>
+
+      <p>No había mensajes nuevos.</p>
+
+      <p class="dialogue">—Pensé que estaba con ellos. Pero ahora aparece esto de la foto…</p>
+
+      <p>Rossi miró hacia la ventana.</p>
+
+      <p class="dialogue">—¿Y qué vas a hacer?</p>
+
+      <p>Nicholas levantó la cabeza.</p>
+
+      <p class="dialogue">—Voy a hablar con Matthew.</p>
+
+      <p class="dialogue">—¿Ahora?</p>
+
+      <p class="dialogue">—Sí, ahora.</p>
+
+      <p class="dialogue">—Nicholas, ni siquiera sabés qué tiene que ver él con todo esto.</p>
+
+      <p class="dialogue">—Tiene una foto de mi hermano en su mochila. Algo sabe.</p>
+
+      <p>Tomó las llaves que estaban sobre una pequeña mesa.</p>
+
+      <p class="dialogue">—No pienso quedarme acá esperando a que alguien me explique qué está pasando.</p>
+
+      <p>Nicholas se dirigió hacia la puerta.</p>
+
+      <p>Rossi permaneció en el living.</p>
+
+      <p>No le gustaba la idea de ir a buscar a Matthew. Conocía la relación que ambos tenían y sabía que no hacía falta demasiado para que terminaran discutiendo.</p>
+
+      <p>Pero también entendía que Benjamin era importante para Nicholas.</p>
+
+      <p class="dialogue">—Rossi, ¿venís?</p>
+
+      <p>Ella lo miró.</p>
+
+      <p class="dialogue">—No sé si es buena idea.</p>
+
+      <p>Nicholas soltó una pequeña risa sin humor.</p>
+
+      <p class="dialogue">—¿En serio?</p>
+
+      <p class="dialogue">—No sabemos qué pasó. Capaz hay una explicación.</p>
+
+      <p class="dialogue">—¿Una explicación para que tenga una foto de mi hermano?</p>
+
+      <p class="dialogue">—No dije eso.</p>
+
+      <p class="dialogue">—Entonces, ¿qué estás diciendo?</p>
+
+      <p>Rossi se quedó callada.</p>
+
+      <p>Nicholas abrió la puerta.</p>
+
+      <p class="dialogue">—Voy a ir igual.</p>
+    `,
+    decision: "DECISIÓN 3 — ¿QUÉ HACE ROSSI?",
+    choices: [
+      ["A. Aceptar. «Está bien. Voy con vos».", "decision3", "A"],
+      ["B. Dudar. «No sé, Nicholas. No me convence ir ahora».", "decision3", "B"],
+      ["C. Negarse. «No. Yo no voy a meterme en tus problemas con Matthew».", "decision3", "C"]
+    ]
+  },
+
+  {
+    story: `
+      <p>Rossi terminó de prepararse para salir. Agarró sus cosas y tomó el celular.</p>
+
+      <p>Abrió la conversación con Kally.</p>
+    `,
+    phone: true
+  },
+
+  {
+    story: `
+      <p>Rossi guardó el celular.</p>
+
+      <p>Nicholas ya estaba listo para salir.</p>
+
+      <p>Los dos abandonaron la casa.</p>
+
+      <div class="end-note">
+        FIN DE LA ESCENA 1<br><br>
+        LA HISTORIA CONTINÚA DESDE OTRA PERSPECTIVA
+      </div>
+    `,
+    ending: true
+  }
+];
+
+function saveGame() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+  updateMenuButtons();
+}
+
+function loadGame() {
+  const saved = localStorage.getItem(SAVE_KEY);
+  if (!saved) return false;
+
+  try {
+    game = JSON.parse(saved);
+    return true;
+  } catch (error) {
+    localStorage.removeItem(SAVE_KEY);
+    return false;
+  }
+}
+
+function updateMenuButtons() {
+  const hasSave = !!localStorage.getItem(SAVE_KEY);
+
+  document.getElementById("startButton").style.display =
+    hasSave ? "none" : "block";
+
+  document.getElementById("continueButton").style.display =
+    hasSave ? "block" : "none";
+
+  document.getElementById("newGameButton").style.display =
+    hasSave ? "block" : "none";
+}
+
 function showAbout() {
   document.getElementById("home").style.display = "none";
   document.getElementById("about").style.display = "block";
+  updateMenuButtons();
 }
 
 function goBack() {
@@ -206,11 +674,173 @@ function goBack() {
   document.getElementById("home").style.display = "block";
 }
 
-function begin() {
-  alert("El prólogo estará disponible próximamente.");
+function showGame() {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("about").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  document.getElementById("top").style.display = "none";
+  document.getElementById("footer").style.display = "none";
+
+  renderStep();
+  window.scrollTo(0, 0);
 }
+
+function startNewGame() {
+  game = {
+    step: 0,
+    ropa_rossi: null,
+    relacion_rossi_nicholas: 5,
+    rossi_insistio: false,
+    rossi_acompana: false,
+    rossi_rechazo: false,
+    decision3: null
+  };
+
+  saveGame();
+  showGame();
+}
+
+function confirmNewGame() {
+  if (confirm("¿Querés empezar una partida nueva? Se perderá el progreso guardado.")) {
+    localStorage.removeItem(SAVE_KEY);
+    startNewGame();
+  }
+}
+
+function continueGame() {
+  if (loadGame()) {
+    showGame();
+  } else {
+    startNewGame();
+  }
+}
+
+function returnToMenu() {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("top").style.display = "block";
+  document.getElementById("footer").style.display = "block";
+  document.getElementById("about").style.display = "block";
+  updateMenuButtons();
+  window.scrollTo(0, 0);
+}
+
+function renderStep() {
+  const current = steps[game.step];
+  const story = document.getElementById("story");
+  const choices = document.getElementById("choices");
+  const next = document.getElementById("nextButton");
+
+  story.innerHTML = current.story || "";
+  choices.innerHTML = "";
+  next.style.display = "none";
+
+  if (current.phone) {
+    story.innerHTML += `
+      <div class="phone">
+        <div class="phone-label">ROSSI → KALLY</div>
+        <div class="phone-message">
+          Voy para la casa de Matthew con Nicholas. Después te cuento.
+        </div>
+        <div class="phone-time">20:33 · Enviado</div>
+      </div>
+    `;
+    next.style.display = "block";
+    return;
+  }
+
+  if (current.ending) {
+    next.style.display = "none";
+    return;
+  }
+
+  if (current.decision) {
+    const heading = document.createElement("div");
+    heading.className = "decision-title";
+    heading.textContent = current.decision;
+    choices.appendChild(heading);
+  }
+
+  if (current.choices) {
+    current.choices.forEach(choice => {
+      const button = document.createElement("button");
+      button.className = "choice";
+      button.textContent = choice[0];
+      button.onclick = () => choose(choice[1], choice[2]);
+      choices.appendChild(button);
+    });
+  }
+
+  if (!current.choices || current.choices.length === 0) {
+    next.style.display = "block";
+  }
+}
+
+function choose(type, value) {
+  if (type === "ropa") {
+    game.ropa_rossi = value;
+    game.step = 1;
+  }
+
+  if (type === "insistir") {
+    game.rossi_insistio = value;
+
+    if (value) {
+      game.relacion_rossi_nicholas = Math.max(
+        1, game.relacion_rossi_nicholas - 1
+      );
+
+      game.step = 2;
+    } else {
+      game.step = 3;
+    }
+  }
+
+  if (type === "decision3") {
+    game.decision3 = value;
+    game.rossi_acompana = true;
+
+    if (value === "C") {
+      game.rossi_rechazo = true;
+      game.relacion_rossi_nicholas = Math.max(
+        1, game.relacion_rossi_nicholas - 2
+      );
+      game.step = 5;
+    }
+
+    if (value === "A") {
+      game.step = 5;
+    }
+
+    if (value === "B") {
+      game.step = 4;
+    }
+  }
+
+  saveGame();
+  renderStep();
+  window.scrollTo(0, 0);
+}
+
+function nextStep() {
+  if (game.step === 1) {
+    game.step = 4;
+  } else if (game.step === 2 || game.step === 3) {
+    game.step = 4;
+  } else if (game.step === 4) {
+    game.step = 5;
+  } else if (game.step === 5) {
+    game.step = 6;
+  } else {
+    return;
+  }
+
+  saveGame();
+  renderStep();
+  window.scrollTo(0, 0);
+}
+
+updateMenuButtons();
 </script>
 
 </body>
 </html>
-
