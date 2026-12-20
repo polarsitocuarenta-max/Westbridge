@@ -174,6 +174,8 @@ butterfly_scene5_seen:false,
 butterfly_effect_seen:false,
 butterfly_glass_seen:false,
 butterfly_hit_seen:false,
+carl_conto_camaras_thomas:null,
+carl_policia_camaras:null,
 sospecha_vargas:0,
 rossi_grito:false,
 rossi_respuesta_nicholas:null,
@@ -196,8 +198,7 @@ let qteTimeout=null;
 let decisionLocked=false;
 let butterflyTimeout=null;
 let specialButterflyTimeout=null;
-
-/* ESCENAS */
+   /* ESCENAS */
 
 const scenes={
 
@@ -599,8 +600,7 @@ johnnyCalm:{story:`
 <p class="dialogue">—Obvio —respondió Jhonny.</p>
 <p>Los cuatro continuaron juntos hasta la parte trasera de la casa de Matthew.</p>`,
 continueLabel:"IR DETRÁS DE LA CASA"},
-
-johnnyArrival:{story:g=>`
+   johnnyArrival:{story:g=>`
 <p>Jhonny llegó hasta la parte trasera de la casa de Matthew junto a sus amigos, si todavía estaban acompañándolo.</p>
 ${g.johnny_friends_fled?`
 <p>Sus amigos se habían quedado a cierta distancia, tal como habían dicho. Jhonny decidió continuar unos metros más, hasta encontrar un lugar desde el que pudiera observar la vivienda.</p>
@@ -956,8 +956,71 @@ ${g.rossi_entro_casa===true?`
 <p>Kally seguía junto al teléfono. Jhonny permanecía cerca de ella ${g.jhonny_entrada_decision==="NO_AFUERA"?"del otro lado de la ventana.":"sin apartarse de su lado."}</p>
 <p>Nadie habló enseguida. La casa estaba llena de preguntas y ninguno de ellos tenía todavía las respuestas.</p>
 <div class="end-note">FIN DE LA ESCENA 5<br><br>EL PRÓLOGO CONTINÚA</div>`,
-ending:true}
+continueLabel:"CONTINUAR A ESCENA 6"},
 
+/* ESCENA 6 — THOMAS Y CARL */
+
+scene6Start:{story:`
+<p><span class="muted">21:26 · Exterior de un kiosco</span></p>
+<p>Carl estaba dentro de un kiosco, a punto de comprar algo antes de dirigirse a la casa de Matthew. Mientras esperaba, el teléfono vibró con una notificación del sistema de cámaras de seguridad.</p>
+<p>La notificación, recibida a las 21:15, indicaba que una de las cámaras había detectado movimiento en la parte trasera de la propiedad.</p>
+<p>El padre de Matthew le había confiado a Carl la instalación y el mantenimiento del sistema. Carl había colocado personalmente las cámaras y todavía conservaba el acceso.</p>
+<p>Abrió la grabación. La imagen mostraba el patio trasero, apenas iluminado. Al principio no había nadie.</p>
+<p>Entonces apareció una figura vestida completamente de negro. Llevaba algo parecido a una máscara y se acercó desde atrás de la casa hasta entrar en la propiedad.</p>
+<p>Carl amplió la imagen y volvió a reproducir el fragmento, pero no consiguió reconocer a la persona.</p>
+<p class="dialogue">—¿Quién mierda sos...?</p>
+<p>La preocupación le ganó. Si alguien había entrado en la casa, Matthew podía estar en peligro.</p>
+<p>Carl guardó el teléfono, dejó lo que estaba por comprar y salió apurado del kiosco.</p>
+<p class="dialogue">—Tengo que avisarle a Matthew antes de que sea demasiado tarde.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene6Thomas:{story:`
+<p>Thomas caminaba por la vereda, rumbo a la casa de Matthew. Iba pensando en el mensaje que había recibido de él a las 20:50.</p>
+<p class="dialogue">—No tiene sentido que me pida venir a esta hora... Es rarísimo estar yendo a la casa de Matthew.</p>
+<p>Al pasar cerca del kiosco, vio a alguien salir corriendo. Reconoció a Carl.</p>
+<p class="dialogue">—¡Carl! ¡CARL!</p>
+<p>Carl frenó y giró la cabeza.</p>
+<p class="dialogue">—¡¿Qué?!</p>
+<p>Thomas apuró el paso para alcanzarlo.</p>
+<p class="dialogue">—¡Pará, boludo! ¿A dónde vas?</p>
+<p class="dialogue">—Estoy yendo a la casa de Matthew.</p>
+<p>Thomas no hizo más preguntas. Empezó a correr a su lado.</p>
+<p>Carl pensó en la alerta que acababa de recibir. Podía contarle a Thomas lo que había visto en las cámaras o guardárselo por el momento.</p>`,
+decision:"DECISIÓN — ¿QUÉ HACE CARL?",
+choices:[
+["A. Contarle a Thomas lo que mostró la cámara.","carlCameras",true],
+["B. No decirle nada y seguir corriendo.","carlCameras",false]
+]},
+
+scene6Tell:{story:`
+<p>Carl decidió contarle.</p>
+<p class="dialogue">—Me acaba de llegar una alerta de las cámaras de la casa. Vi a alguien vestido de negro entrar por la parte de atrás.</p>
+<p>Thomas lo miró, sorprendido.</p>
+<p class="dialogue">—¿Qué? ¿Y sabés quién era?</p>
+<p class="dialogue">—No. Intenté acercar la imagen, pero no pude reconocerlo.</p>
+<p>Thomas volvió la vista hacia el camino. Los dos siguieron corriendo, ahora conscientes de que alguien podía haber entrado en la casa.</p>`,
+continueLabel:"CONTINUAR"},
+   scene6Hide:{story:`
+<p>Carl decidió no contarle lo que había visto.</p>
+<p>Thomas siguió corriendo a su lado, sin saber nada de la alerta ni de la figura que había aparecido en la grabación.</p>
+<p>Carl mantuvo el teléfono guardado. La grabación seguía disponible y tendría que decidir qué hacer con ella más adelante.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene6Police:{story:`
+<p>Los dos continuaron corriendo hacia la casa. A lo lejos aparecieron luces azules y rojas.</p>
+<p>Un patrullero frenó frente a ellos. Un oficial bajó y les ordenó detenerse.</p>
+<p class="dialogue">—¡Alto ahí! ¡Alto ahí! ¡Arrodíllense! ¡Arrodíllense!</p>
+<p>Thomas se quedó desconcertado.</p>
+<p class="dialogue">—¡¿Qué?! ¡Pero si nosotros...!</p>
+<p>Los oficiales los redujeron y los detuvieron antes de que pudieran continuar hacia la casa.</p>
+<p>Carl intentó explicar que necesitaba llegar hasta Matthew, pero no lo dejaron avanzar.</p>
+<p>Thomas levantó la mirada hacia la calle. A una cuadra, la casa de Matthew estaba rodeada de patrulleros. Cuatro adolescentes se encontraban afuera, mientras los agentes los subían a los vehículos policiales. Una cinta amarilla y negra delimitaba el perímetro.</p>
+<p>Thomas miró a Carl. Carl no dijo nada.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene6End:{story:`
+<div class="end-note">FIN DE LA ESCENA 6<br><br>LA INVESTIGACIÓN RECIÉN EMPIEZA</div>`,
+ending:true}
 
 };
 
@@ -1029,7 +1092,12 @@ rossiOutside:"scene5Start",
 scene5Start:"scene5Threshold",
 scene5Inside:"scene5Aftermath",
 scene5Aftermath:"scene5Call",
-scene5Call:"scene5End"
+scene5Call:"scene5End",
+scene5End:"scene6Start",
+scene6Start:"scene6Thomas",
+scene6Tell:"scene6Police",
+scene6Hide:"scene6Police",
+scene6Police:"scene6End"
 };
 
 /* GUARDADO */
@@ -1191,7 +1259,9 @@ const choices=document.getElementById("choices");
 const next=document.getElementById("nextButton");
 const label=document.getElementById("sceneLabel");
 
-if(["scene5Start","scene5Threshold","scene5Inside","scene5Aftermath","scene5Call","scene5End"].includes(game.phase)){
+if(["scene6Start","scene6Thomas","scene6Tell","scene6Hide","scene6Police","scene6End"].includes(game.phase)){
+label.textContent="PRÓLOGO · ESCENA 6";
+}else if(["scene5Start","scene5Threshold","scene5Inside","scene5Aftermath","scene5Call","scene5End"].includes(game.phase)){
 label.textContent="PRÓLOGO · ESCENA 5";
 }else if([
 "rossiArrival","rossiKnockNoise","rossiConversation","rossiAngry","rossiNormal",
@@ -1332,7 +1402,7 @@ game.rossi_entro_casa=true;
 game.rossi_se_quedo_afuera=false;
 game.rossi_interrogatorio_verdad_forzada=true;
 game.rossi_interrogatorio_mentira_creida=false;
-game.phase="rossiHelpDoor";
+   game.phase="rossiHelpDoor";
 }else{
 game.rossi_insistio_puerta=true;
 game.rossi_ayudo_puerta=false;
@@ -1352,6 +1422,10 @@ game.phase="scene5Inside";
 }else{
 game.phase="scene5Aftermath";
 }
+}
+else if(type==="carlCameras"){
+game.carl_conto_camaras_thomas=!!value;
+game.phase=value?"scene6Tell":"scene6Hide";
 }
 else if(type==="rossiEntry"){
 if(value==="enter"){
