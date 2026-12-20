@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b090c">
 <title>WESTBRIDGE</title>
-
+  
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b090c;color:#eee8e9;font-family:Georgia,serif;min-height:100vh}
@@ -62,6 +62,7 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 65%{opacity:1;transform:translateY(-18px) scale(1) rotate(-8deg)}
 100%{opacity:0;transform:translateY(-45px) scale(.7) rotate(12deg)}
 }
+
 #butterflyEffect{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:rgba(5,3,7,.97)}
 #butterflyEffect.active{display:flex}
 #butterflyEffect .butterflies{
@@ -74,14 +75,22 @@ row-gap:0;
 font-size:58px;
 color:#c58b99;
 filter:drop-shadow(0 0 14px rgba(197,139,153,.7));
-animation:butterflyReveal 2s ease-in-out infinite alternate;
+animation:butterflyReveal 2s ease-in-out forwards;
 }
 #butterflyEffect .butterflies span:nth-child(3){
 grid-column:1 / 3;
 justify-self:center;
 transform:translateY(12px)
 }
-#butterflyEffect p{margin-top:35px;color:#d9b9c1;font:11px Arial,sans-serif;letter-spacing:4px;line-height:2;opacity:0;animation:phraseReveal 5,8s ease forwards}
+#butterflyEffect p{
+margin-top:35px;
+color:#d9b9c1;
+font:11px Arial,sans-serif;
+letter-spacing:2px;
+line-height:2;
+opacity:0;
+animation:phraseReveal 2s ease forwards;
+}
 @keyframes butterflyReveal{
 0%{opacity:0;transform:translateY(25px) scale(.5)}
 35%{opacity:1;transform:translateY(-5px) scale(1.1)}
@@ -89,8 +98,8 @@ transform:translateY(12px)
 100%{opacity:0;transform:translateY(-35px) scale(.8)}
 }
 @keyframes phraseReveal{
-0%,25%{opacity:0;transform:translateY(10px)}
-50%,85%{opacity:1;transform:translateY(0)}
+0%,20%{opacity:0;transform:translateY(10px)}
+40%,85%{opacity:1;transform:translateY(0)}
 100%{opacity:0}
 }
 @media(max-width:500px){
@@ -1406,6 +1415,12 @@ phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede caus
 
 decisionLocked=true;
 overlay.classList.add("active");
+  const butterflies=overlay.querySelector(".butterflies");
+butterflies.style.animation="none";
+phrase.style.animation="none";
+void overlay.offsetWidth;
+butterflies.style.animation="butterflyReveal 2s ease-in-out forwards";
+phrase.style.animation="phraseReveal 2s ease forwards";
 clearTimeout(specialButterflyTimeout);
 
 specialButterflyTimeout=setTimeout(()=>{
@@ -1421,7 +1436,7 @@ game.butterfly_effect_seen=true;
 
 saveGame();
 callback();
-},5800);
+},2000);
 }
 
 /* EFECTO MARIPOSA TRAS LA RESPUESTA A LA PREGUNTA CLAVE */
@@ -1431,6 +1446,12 @@ function showInterrogatoryButterfly(character,callback){
  phrase.innerHTML=`EFECTO MARIPOSA<br>LA DECLARACIÓN DE ${character} CAMBIARÁ LO QUE VIENE DESPUÉS.`;
  decisionLocked=true;
  overlay.classList.add("active");
+  const butterflies=overlay.querySelector(".butterflies");
+butterflies.style.animation="none";
+phrase.style.animation="none";
+void overlay.offsetWidth;
+butterflies.style.animation="butterflyReveal 2s ease-in-out forwards";
+phrase.style.animation="phraseReveal 2s ease forwards";
  clearTimeout(specialButterflyTimeout);
  specialButterflyTimeout=setTimeout(()=>{
   overlay.classList.remove("active");
@@ -1441,7 +1462,7 @@ function showInterrogatoryButterfly(character,callback){
   if(character==="JHONNY")game.interrogatorios_completados.jhonny=true;
   saveGame();
   callback();
- },5800);
+ },2000);
 }
 
 /* RENDERIZADO */
