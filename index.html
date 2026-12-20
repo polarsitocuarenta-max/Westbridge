@@ -64,7 +64,23 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 }
 #butterflyEffect{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:rgba(5,3,7,.97)}
 #butterflyEffect.active{display:flex}
-#butterflyEffect .butterflies{font-size:58px;letter-spacing:18px;color:#c58b99;filter:drop-shadow(0 0 14px rgba(197,139,153,.7));animation:butterflyReveal 2.8s ease-in-out}
+#butterflyEffect .butterflies{
+display:grid;
+grid-template-columns:1fr 1fr;
+justify-items:center;
+align-items:center;
+column-gap:35px;
+row-gap:0;
+font-size:58px;
+color:#c58b99;
+filter:drop-shadow(0 0 14px rgba(197,139,153,.7));
+animation:butterflyReveal 2.8s ease-in-out
+}
+#butterflyEffect .butterflies span:nth-child(3){
+grid-column:1 / 3;
+justify-self:center;
+transform:translateY(12px)
+}
 #butterflyEffect p{margin-top:35px;color:#d9b9c1;font:11px Arial,sans-serif;letter-spacing:4px;line-height:2;opacity:0;animation:phraseReveal 2.8s ease forwards}
 @keyframes butterflyReveal{
 0%{opacity:0;transform:translateY(25px) scale(.5)}
@@ -140,8 +156,12 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 
 <div id="butterflyTransition"><div class="butterfly">🦋</div></div>
 <div id="butterflyEffect">
-<div class="butterflies">🦋　🦋　🦋</div>
-<p>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.</p>
+<div class="butterflies">
+<span>🦋</span>
+<span>🦋</span>
+<span>🦋</span>
+</div>
+<p>EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.</p>
 </div>
 <footer id="footer">WESTBRIDGE · UNA HISTORIA DE DECISIONES</footer>
 </main>
@@ -730,7 +750,7 @@ continueLabel:"CONTINUAR A ESCENA 4"},
 /* ESCENA 4 — NICHOLAS Y ROSSI */
 
 rossiArrival:{story:g=>`
-<p><span class="muted">21:__ · Casa de Matthew</span></p>
+<p><span class="muted">21:15 · Casa de Matthew</span></p>
 <p>Nicholas y Rossi llegaron finalmente a la casa de Matthew. Nicholas caminaba unos pasos por delante, con la mirada fija en la entrada.</p>
 ${g.sophia_broke_window?`
 <p>Antes de llegar a la puerta, Rossi notó algo extraño: una de las ventanas de la planta baja tenía el vidrio roto. Había fragmentos alrededor del marco y un hueco oscuro detrás.</p>
@@ -896,7 +916,7 @@ scene5Start:{story:g=>`
 <p><span class="muted">Más tarde · Exterior de la casa de Matthew</span></p>
 <p>Kally se acercó a la casa. Jhonny caminaba a su lado, todavía vestido con el disfraz de médico de la peste que había llevado para asustar a Matthew.</p>
 ${g.sophia_broke_window?`
-<p>Al llegar, los dos repararon en la ventana rota. Jhonny se quedó mirando el hueco del vidrio. Esta vez no se colocó la máscara: la situación ya no le parecía una broma.</p>
+<p>Al llegar, los dos se apoyaron en la ventana rota. Jhonny se quedó mirando el hueco del vidrio. Esta vez no se colocó la máscara: la situación ya no le parecía una broma.</p>
 <p>Kally se acercó con cuidado. Entre los fragmentos distinguió una mancha oscura sobre uno de los bordes.</p>
 <p class="dialogue">—No... esto no lo rompió el viento. Hay sangre.</p>
 <p>Se apartó enseguida. Ya no quiso intentar entrar por esa ventana. Rodeó la casa hasta encontrar otra ventana en la parte trasera, y Jhonny la acompañó.</p>
@@ -972,8 +992,8 @@ continueLabel:"CONTINUAR A ESCENA 6"},
 
 scene6Start:{story:`
 <p><span class="muted">21:26 · Exterior de un kiosco</span></p>
-<p>Carl estaba dentro de un kiosco, a punto de comprar algo antes de dirigirse a la casa de Matthew. Mientras esperaba, el teléfono vibró con una notificación del sistema de cámaras de seguridad.</p>
-<p>La notificación, recibida a las 21:15, indicaba que una de las cámaras había detectado movimiento en la parte trasera de la propiedad.</p>
+<p>Carl estaba dentro de un kiosco, a punto de comprar algo. Mientras esperaba, el teléfono vibró con una notificación del sistema de cámaras de seguridad.</p>
+<p>La notificación, recibida a las 21:15, indicaba que una de las cámaras había detectado movimiento en la parte trasera de la propiedad Hammilton.</p>
 <p>El padre de Matthew le había confiado a Carl la instalación y el mantenimiento del sistema. Carl había colocado personalmente las cámaras y todavía conservaba el acceso.</p>
 <p>Abrió la grabación. La imagen mostraba el patio trasero, apenas iluminado. Al principio no había nadie.</p>
 <p>Entonces apareció una figura vestida completamente de negro. Llevaba algo parecido a una máscara y se acercó desde atrás de la casa hasta entrar en la propiedad.</p>
@@ -1378,11 +1398,11 @@ function showSpecialButterfly(kind,callback){
 const overlay=document.getElementById("butterflyEffect");
    const phrase=overlay.querySelector("p");
 if(kind==="hit"){
-phrase.innerHTML="EFECTO MARIPOSA<br>UN GOLPE CAMBIÓ LO QUE OCURRIRÁ DESPUÉS.";
+phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
 }else if(kind==="scene5"){
-phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN EN LA CASA TE HA ALCANZADO.";
+phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
 }else{
-phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.";
+phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
 }
 decisionLocked=true;
 overlay.classList.add("active");
