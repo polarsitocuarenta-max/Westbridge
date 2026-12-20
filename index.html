@@ -123,13 +123,16 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 <div id="charactersModal" class="modal">
 <div class="modal-content">
 <p class="eyebrow">ARCHIVO DE PERSONAJES</p><h2>PERSONAJES</h2>
-<div class="character"><h3>Rossi</h3><p>Una de las protagonistas. Sus decisiones pueden modificar sus relaciones y el desarrollo de los acontecimientos.</p></div>
-<div class="character"><h3>Nicholas</h3><p>Está preocupado por la desaparición de su hermano menor, Benjamin.</p></div>
+<div class="character"><h3>Rossi</h3><p>Es rubia y tiene los ojos celestes. Mide 1,68 m. Es bastante picmi, caprichosa y mimada; también es muy inteligente y sabe manipular las situaciones y a las personas para conseguir lo que quiere.</p></div>
+<div class="character"><h3>Nicholas</h3><p>Mide 1,84 m, tiene los ojos marrones y un físico alto y atlético. Es basquetbolista y tiene cierta popularidad, aunque no es de los más populares del instituto. Suele vestir un chándal azul o jeans deportivos y siempre lleva zapatillas deportivas con un detalle en forma de T en tono tostado.</p></div>
 <div class="character"><h3>Sophia</h3><p>Una de las protagonistas. Lo que experimente durante esa noche será importante para la investigación.</p></div>
-<div class="character"><h3>Matthew</h3><p>El dueño de la casa donde ocurren algunos de los acontecimientos centrales del prólogo.</p></div>
-<div class="character"><h3>Kally</h3><p>Una persona cercana a Rossi, con quien mantiene contacto durante esa noche.</p></div>
-<div class="character"><h3>Jhonny</h3><p>Uno de los estudiantes involucrados en los acontecimientos de esa noche.</p></div>
-<div class="character"><h3>Benjamin</h3><p>El hermano menor de Nicholas. Su desaparición es uno de los hechos que desencadenan la historia.</p></div>
+<div class="character"><h3>Matthew</h3><p>Mide 1,79 m. Tiene el pelo negro, es muy pálido y muy delgado. Es introvertido y suele mantenerse apartado de los demás.</p></div>
+<div class="character"><h3>Kally</h3><p>Mide 1,69 m, es de piel blanca y tiene los ojos verdes. Durante el prólogo lleva el pelo corto teñido de rojo y amarillo; después del prólogo, su pelo queda teñido únicamente de rojo. En el prólogo suele llevar el uniforme del instituto: camisa blanca y pantalón grisáceo. Va a otro curso que los demás chicos y por eso sale más tarde.</p></div>
+<div class="character"><h3>Jhonny</h3><p>Mide 1,78 m. Tiene el pelo marrón y con rulos, ojos marrones y piel algo morena. Su cara transmite una expresión de buenazo. Durante todo el prólogo lleva puesto el disfraz de médico de la peste.</p></div>
+<div class="character"><h3>Benjamin</h3><p>Es el hermano menor de Nicholas y tiene diez años. Mide aproximadamente 1,35 m. Es chiquito, de piel blanca, pelo marrón y ojos marrones. Es tímido y tiene una personalidad muy tierna.</p></div>
+<div class="character"><h3>Madre de Matthew</h3><p>Mide 1,79 m y tiene un aspecto prácticamente idéntico al de Matthew, con los mismos rasgos y la misma altura; la diferencia es que es mujer.</p></div>
+<div class="character"><h3>Carl</h3><p>Mide 1,74 m. Es rubio, de piel blanca y ojos celestes, y usa anteojos. Le interesa mucho la tecnología y suele andar con varias capas de abrigo encima.</p></div>
+<div class="character"><h3>Thomas</h3><p>Mide 1,72 m. Es morocho, tiene el pelo marrón y los ojos marrones. Al principio de la historia es muy relajado y suele vestirse con ropa casual; casi nunca respeta el código de vestimenta escolar.</p></div>
 <div class="character"><h3>Vargas</h3><p>El investigador a cargo de los interrogatorios.</p></div>
 <button onclick="closeCharacters()">CERRAR</button>
 </div>
@@ -165,6 +168,9 @@ sophia_window_opened:false,
 sophia_window_method:null,
 johnny_decision:null,
 johnny_friends_fled:false,
+jhonny_entrada_decision:null,
+relacion_jhonny:0,
+butterfly_scene5_seen:false,
 butterfly_effect_seen:false,
 butterfly_glass_seen:false,
 butterfly_hit_seen:false,
@@ -207,10 +213,10 @@ choices:[
 ["B. Pantalón claro, una blusa y botas. Un conjunto más arreglado.","ropa","B"],
 ["C. Pantalón de vestir, camisa y zapatos. Un estilo más formal.","ropa","C"],
 ["D. Falda, suéter y botas. Algo que había elegido especialmente para esa noche.","ropa","D"]
-]},
+]}, 
 
 call:{
-story:`
+   story:`
 <p>Rossi terminó de cambiarse y salió de su habitación.</p>
 <p>Nicholas estaba en el living.</p>
 <p>Se encontraba de pie, cerca de la ventana, con el celular pegado a la oreja. Tenía una mano metida en el bolsillo y la otra apoyada sobre el respaldo del sillón.</p>
@@ -680,7 +686,6 @@ ${g.sophia_broke_window?`
 <p>Kally se acercó un poco para verla mejor.</p>
 <p class="dialogue">—Tenés razón. ¿Qué habrá pasado?</p>
 <p class="dialogue">—No sé. Parece que alguien la rompió desde adentro.</p>
-<p>Kally observó el hueco en el vidrio durante unos segundos.</p>
 <p class="dialogue">—¿Y si alguien salió por ahí?</p>
 <p>Jhonny volvió a mirar la ventana.</p>
 <p class="dialogue">—Puede ser. Pero no vimos a nadie salir.</p>
@@ -822,7 +827,7 @@ rossiHelpDoor:{story:`
 <p>Nicholas entró primero y Rossi lo siguió.</p>
 <p>La casa quedó abierta detrás de ellos.</p>
 <div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI ENTRÓ A LA CASA</div>`,
-ending:true},
+continueLabel:"CONTINUAR A ESCENA 5"},
 
 rossiHit:{story:`
 <p>Rossi se interpuso para intentar detenerlo.</p>
@@ -859,7 +864,7 @@ rossiEnter:{story:`
 <p>Ahora los dos estaban adentro.</p>
 <p>Rossi no sabía qué había ocurrido en aquella casa ni qué podían encontrar, pero ya no había vuelta atrás.</p>
 <div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI ENTRÓ A LA CASA</div>`,
-ending:true},
+continueLabel:"CONTINUAR A ESCENA 5"},
 
 rossiOutside:{story:g=>`
 <p>Rossi no cruzó el umbral.</p>
@@ -872,7 +877,87 @@ ${g.rossi_golpe?`
 <p>No tenía ninguna marca visible que la relacionara con el forcejeo de la puerta. Si necesitaba explicar por qué se había quedado afuera, todavía podía sostener su versión.</p>
 `}
 <div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI SE QUEDÓ AFUERA</div>`,
+continueLabel:"CONTINUAR A ESCENA 5"}
+,
+
+/* ESCENA 5 — KALLY Y JHONNY */
+
+scene5Start:{story:g=>`
+<p><span class="muted">Más tarde · Exterior de la casa de Matthew</span></p>
+<p>Kally se acercó a la casa. Jhonny caminaba a su lado, todavía vestido con el disfraz de médico de la peste que había llevado para asustar a Matthew.</p>
+${g.sophia_broke_window?`
+<p>Al llegar, los dos repararon en la ventana rota. Jhonny se quedó mirando el hueco del vidrio. Esta vez no se colocó la máscara: la situación ya no le parecía una broma.</p>
+<p>Kally se acercó con cuidado. Entre los fragmentos distinguió una mancha oscura sobre uno de los bordes.</p>
+<p class="dialogue">—No... esto no lo rompió el viento. Hay sangre.</p>
+<p>Se apartó enseguida. Ya no quiso intentar entrar por esa ventana. Rodeó la casa hasta encontrar otra ventana en la parte trasera, y Jhonny la acompañó.</p>
+`:`
+<p>La ventana de la planta baja estaba intacta. Jhonny se acomodó la máscara con pico: todavía conservaba la intención de darle un susto a Matthew.</p>
+<p>Kally no vio nada fuera de lo normal. Se dirigió directamente hacia una ventana lateral y buscó la manera de entrar.</p>
+`}
+<p>Finalmente, Kally consiguió pasar al interior. Jhonny se quedó del otro lado, junto a la ventana.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene5Threshold:{story:g=>`
+<p>Kally estaba dentro de la casa, en el living. La oscuridad hacía que los muebles y las paredes parecieran distintos. Jhonny seguía afuera, junto a la ventana.</p>
+<p class="dialogue">—¿Qué hago? ¿Entro?</p>
+${g.jhonny_entrada_decision==="DESAFIO"?`<p>La voz de Jhonny sonaba amortiguada por la máscara. Kally sabía que él se había tomado el desafío como un juego.</p>`:g.sophia_broke_window?`<p>Jhonny habló sin máscara. Su tono era más serio que antes.</p>`:`<p>La voz de Jhonny llegó desde el otro lado de la ventana, amortiguada por el pico de la máscara.</p>`}
+<p>Kally tenía que decidir si quería que entrara o si prefería que se quedara afuera.</p>`,
+decision:"DECISIÓN — ¿QUÉ LE RESPONDE KALLY?",
+choices:[
+["A. «Sí, entrá tranquilo».","jhonnyEntry","SI_TRANQUILO"],
+["B. «No, quedate afuera».","jhonnyEntry","NO_AFUERA"],
+["C. Desafiarlo. «A ver si te animás a entrar».","jhonnyEntry","DESAFIO"]
+]},
+
+scene5Inside:{story:g=>`
+<p>Jhonny terminó entrando a la casa.</p>
+${g.jhonny_entrada_decision==="DESAFIO"?`
+<p>Se tomó el desafío como un juego y cruzó la ventana enseguida. Desde ese momento se mantuvo muy cerca de Kally, siguiéndola a cada paso.</p>
+`:`
+<p>Entró para acompañar a Kally, aunque dejó cierta distancia entre los dos.</p>
+`}
+<p>Apenas avanzaron hacia el living, un grito estalló desde la entrada de la casa.</p>
+<p>Kally se sobresaltó. Jhonny también. Ninguno de los dos reconoció la voz.</p>
+<p>Un golpe fuerte resonó en la planta alta. Después se oyó un estruendo, seguido por el sonido inconfundible de un vidrio rompiéndose.</p>
+<p>Kally miró hacia la ventana. Algo se movió detrás del cristal, apenas una figura fugaz que desapareció de su campo de visión.</p>
+<p>Entonces, un cuerpo cayó desde la planta alta y golpeó el suelo frente a ellos.</p>
+<p>Kally se quedó inmóvil. El susto le había quitado cualquier reacción. Jhonny tampoco supo qué decir.</p>
+<p>Era Matthew.</p>
+<p>La escena frente a ellos no dejaba lugar a dudas: algo terrible acababa de ocurrir dentro de la casa.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene5Aftermath:{story:g=>`
+<p>Kally no conseguía apartar la mirada. Las piernas le temblaban y las lágrimas empezaron a caerle sin que pudiera controlarlas.</p>
+${g.jhonny_entrada_decision==="NO_AFUERA"?`
+<p>Jhonny seguía afuera. Desde la ventana observaba a Kally, sin saber cómo ayudarla ni qué había pasado dentro de la casa.</p>
+`:`
+<p>Jhonny se acercó enseguida. Al verla completamente paralizada, la rodeó con los brazos y la sostuvo contra él.</p>
+<p>Kally se aferró a su ropa, todavía sin poder reaccionar.</p>
+`}
+<p>Durante unos segundos, el living quedó sumido en un silencio insoportable.</p>
+<p>Kally necesitaba pedir ayuda.</p>`,
+continueLabel:"LLAMAR A EMERGENCIAS"},
+
+scene5Call:{story:g=>`
+<p>Con las manos temblorosas, Kally buscó el teléfono. Jhonny ${g.jhonny_entrada_decision==="NO_AFUERA"?"seguía al otro lado de la ventana, observándola con preocupación.":"no la soltó; permaneció junto a ella mientras intentaba hablar."}</p>
+<p>La llamada fue atendida.</p>
+<p class="dialogue">KALLY (con la voz entrecortada): —Emergencias... por favor... estamos en la casa... hay un cuerpo... Matthew... ¡vengan ya!</p>
+<p>Del otro lado comenzaron a hacerle preguntas, pero Kally apenas podía responder. La noche había dejado de parecer una broma hacía mucho tiempo.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene5End:{story:g=>`
+<p>Un ruido violento llegó desde la entrada.</p>
+<p>La puerta cedió de golpe y se abrió con un estruendo.</p>
+${g.rossi_entro_casa===true?`
+<p>Nicholas apareció primero, acompañado por Rossi. Los dos entraron rápidamente y se detuvieron al ver lo que había en el living.</p>
+`:`
+<p>Nicholas entró solo. Avanzó unos pasos y se quedó inmóvil al descubrir la escena.</p>
+`}
+<p>Kally seguía junto al teléfono. Jhonny permanecía cerca de ella ${g.jhonny_entrada_decision==="NO_AFUERA"?"del otro lado de la ventana.":"sin apartarse de su lado."}</p>
+<p>Nadie habló enseguida. La casa estaba llena de preguntas y ninguno de ellos tenía todavía las respuestas.</p>
+<div class="end-note">FIN DE LA ESCENA 5<br><br>EL PRÓLOGO CONTINÚA</div>`,
 ending:true}
+
 
 };
 
@@ -937,7 +1022,14 @@ rossiKnockNoise:"rossiConversation",
 rossiAngry:"rossiDoor",
 rossiNormal:"rossiDoor",
 rossiDoorAlone:"rossiEntryChoice",
-rossiHit:"rossiEntryChoice"
+rossiHit:"rossiEntryChoice",
+rossiHelpDoor:"scene5Start",
+rossiEnter:"scene5Start",
+rossiOutside:"scene5Start",
+scene5Start:"scene5Threshold",
+scene5Inside:"scene5Aftermath",
+scene5Aftermath:"scene5Call",
+scene5Call:"scene5End"
 };
 
 /* GUARDADO */
@@ -969,6 +1061,8 @@ return false;
 }
 }
 
+/* MENÚ */
+
 function updateMenuButtons(){
 const hasSave=!!localStorage.getItem(SAVE_KEY);
 document.getElementById("startButton").style.display=hasSave?"none":"block";
@@ -997,7 +1091,7 @@ renderStep();
 window.scrollTo(0,0);
 }
 function startNewGame(){
-   stopQteTimer();
+      stopQteTimer();
 game=initialGame();
 saveGame();
 showGame();
@@ -1059,6 +1153,8 @@ const overlay=document.getElementById("butterflyEffect");
    const phrase=overlay.querySelector("p");
 if(kind==="hit"){
 phrase.innerHTML="EFECTO MARIPOSA<br>UN GOLPE CAMBIÓ LO QUE OCURRIRÁ DESPUÉS.";
+}else if(kind==="scene5"){
+phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN EN LA CASA TE HA ALCANZADO.";
 }else{
 phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.";
 }
@@ -1069,6 +1165,7 @@ specialButterflyTimeout=setTimeout(()=>{
 overlay.classList.remove("active");
 decisionLocked=false;
 if(kind==="hit")game.butterfly_hit_seen=true;
+else if(kind==="scene5")game.butterfly_scene5_seen=true;
 else{
 game.butterfly_glass_seen=true;
 game.butterfly_effect_seen=true;
@@ -1094,7 +1191,9 @@ const choices=document.getElementById("choices");
 const next=document.getElementById("nextButton");
 const label=document.getElementById("sceneLabel");
 
-if([
+if(["scene5Start","scene5Threshold","scene5Inside","scene5Aftermath","scene5Call","scene5End"].includes(game.phase)){
+label.textContent="PRÓLOGO · ESCENA 5";
+}else if([
 "rossiArrival","rossiKnockNoise","rossiConversation","rossiAngry","rossiNormal",
 "rossiDoor","rossiHelpDoor","rossiHit","rossiDoorAlone","rossiEntryChoice",
 "rossiEnter","rossiOutside"
@@ -1211,7 +1310,7 @@ game.johnny_friends_fled=value==="burlarse";
 game.phase=value==="burlarse"?"johnnyTease":"johnnyCalm";
 }
 else if(type==="rossiArrivalCall"){
-game.rossi_grito=value;
+   game.rossi_grito=value;
 game.phase=value?"rossiKnockNoise":"rossiConversation";
 }
 else if(type==="rossiNicholasReply"){
@@ -1240,6 +1339,18 @@ game.rossi_ayudo_puerta=false;
 game.relacion_rossi_nicholas=Math.max(1,game.relacion_rossi_nicholas-1);
 game.rossi_golpe=game.relacion_rossi_nicholas<=2;
 game.phase=game.rossi_golpe?"rossiHit":"rossiDoorAlone";
+}
+}
+else if(type==="jhonnyEntry"){
+game.jhonny_entrada_decision=value;
+if(value==="SI_TRANQUILO"){
+game.relacion_jhonny+=1;
+game.phase="scene5Inside";
+}else if(value==="DESAFIO"){
+game.relacion_jhonny+=3;
+game.phase="scene5Inside";
+}else{
+game.phase="scene5Aftermath";
 }
 }
 else if(type==="rossiEntry"){
@@ -1377,6 +1488,16 @@ if(decisionLocked)return;
 
 /* Al terminar el encuentro de Jhonny y Kally,
    se comprueba si Sophia rompió el vidrio con el ladrillo. */
+if(game.phase==="scene5Call"&&
+["SI_TRANQUILO","DESAFIO"].includes(game.jhonny_entrada_decision)&&
+!game.butterfly_scene5_seen){
+showSpecialButterfly("scene5",()=>{
+renderStep();
+window.scrollTo(0,0);
+});
+return;
+}
+
 if(game.phase==="johnnyMeet"){
 if(game.sophia_broke_window&&!game.butterfly_glass_seen){
 game.phase="johnnyWindowEffect";
