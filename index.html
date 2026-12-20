@@ -74,7 +74,7 @@ row-gap:0;
 font-size:58px;
 color:#c58b99;
 filter:drop-shadow(0 0 14px rgba(197,139,153,.7));
-animation:butterflyReveal 2.8s ease-in-out
+animation:butterflyReveal 2s ease-in-out infinite alternate;
 }
 #butterflyEffect .butterflies span:nth-child(3){
 grid-column:1 / 3;
@@ -1262,16 +1262,20 @@ scene7SophiaStart:"scene7SophiaQuestion",
 scene7SophiaTruth:"scene7SophiaClose",
 scene7SophiaLie:"scene7SophiaClose",
 scene7SophiaClose:"scene7SophiaEnd",
+scene7SophiaEnd:"scene7RossiStart",
 scene7RossiSilent:"scene7RossiEnd",
 scene7RossiForced:"scene7RossiEnd",
 scene7RossiTruth:"scene7RossiEnd",
 scene7RossiLie:"scene7RossiEnd",
 scene7RossiCover:"scene7RossiEnd",
+scene7RossiEnd:"scene7CarlStart",
 scene7CarlTruth:"scene7CarlEnd",
 scene7CarlLie:"scene7CarlEnd",
+scene7CarlEnd:"scene7ThomasStart",
 scene7ThomasStart:"scene7JohnnyStart",
 scene7JohnnyTruth:"scene7JohnnyEnd",
 scene7JohnnyLie:"scene7JohnnyEnd",
+scene7JohnnyEnd:"scene7KallyStart",
 scene7KallyTruth:"scene7KallyEnd",
 scene7KallyLie:"scene7KallyEnd",
 scene7KallyEnd:"scene7NicholasStart",
@@ -1396,26 +1400,25 @@ callback();
 
 function showSpecialButterfly(kind,callback){
 const overlay=document.getElementById("butterflyEffect");
-   const phrase=overlay.querySelector("p");
-if(kind==="hit"){
+const phrase=overlay.querySelector("p");
+
 phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
-}else if(kind==="scene5"){
-phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
-}else{
-phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
-}
+
 decisionLocked=true;
 overlay.classList.add("active");
 clearTimeout(specialButterflyTimeout);
+
 specialButterflyTimeout=setTimeout(()=>{
 overlay.classList.remove("active");
 decisionLocked=false;
+
 if(kind==="hit")game.butterfly_hit_seen=true;
 else if(kind==="scene5")game.butterfly_scene5_seen=true;
 else{
 game.butterfly_glass_seen=true;
 game.butterfly_effect_seen=true;
 }
+
 saveGame();
 callback();
 },5800);
