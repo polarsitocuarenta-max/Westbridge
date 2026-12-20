@@ -64,8 +64,8 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 }
 #butterflyEffect{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:rgba(5,3,7,.97)}
 #butterflyEffect.active{display:flex}
-#butterflyEffect .butterflies{font-size:58px;letter-spacing:18px;color:#c58b99;filter:drop-shadow(0 0 14px rgba(197,139,153,.7));animation:butterflyReveal 2.8s ease-in-out}
-#butterflyEffect p{margin-top:35px;color:#d9b9c1;font:11px Arial,sans-serif;letter-spacing:4px;line-height:2;opacity:0;animation:phraseReveal 2.8s ease forwards}
+#butterflyEffect .butterflies{font-size:58px;letter-spacing:18px;color:#c58b99;filter:drop-shadow(0 0 14px rgba(197,139,153,.7));animation:butterflyReveal 5.8s ease-in-out}
+#butterflyEffect p{margin-top:35px;color:#d9b9c1;font:11px Arial,sans-serif;letter-spacing:4px;line-height:2;opacity:0;animation:phraseReveal 5.8s ease forwards}
 @keyframes butterflyReveal{
 0%{opacity:0;transform:translateY(25px) scale(.5)}
 35%{opacity:1;transform:translateY(-5px) scale(1.1)}
@@ -726,7 +726,7 @@ continueLabel:"CONTINUAR A ESCENA 4"},
 /* ESCENA 4 — NICHOLAS Y ROSSI */
 
 rossiArrival:{story:g=>`
-<p><span class="muted">21:__ · Casa de Matthew</span></p>
+<p><span class="muted">21:15 · Casa de Matthew</span></p>
 <p>Nicholas y Rossi llegaron finalmente a la casa de Matthew. Nicholas caminaba unos pasos por delante, con la mirada fija en la entrada.</p>
 ${g.sophia_broke_window?`
 <p>Antes de llegar a la puerta, Rossi notó algo extraño: una de las ventanas de la planta baja tenía el vidrio roto. Había fragmentos alrededor del marco y un hueco oscuro detrás.</p>
@@ -1246,7 +1246,7 @@ game.butterfly_effect_seen=true;
 }
 saveGame();
 callback();
-},3000);
+},6000);
 }
 
 /* RENDERIZADO */
