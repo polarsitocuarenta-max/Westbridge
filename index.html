@@ -347,7 +347,7 @@ const butterflyCollectionData = [
  "Vargas puede tener más dificultades para creerle a Sophia.",
  "La desconfianza puede afectar futuros interrogatorios."
  ],
- unlocked:g=>g.sophia_escape!==null&&g.sophia_escape!=="door"
+ unlocked:g=>g.interrogatorios_completados?.sophia===true
 },
 {
  id:"johnny",
@@ -2259,7 +2259,7 @@ qteTimeout=setTimeout(startQteTimer,250);
 
 function startQteTimer(){
 stopQteTimer();
-let remaining=10;
+let remaining=5;
 const timer=document.getElementById("qteTimer");
 const progress=document.getElementById("qteProgress");
 if(!timer||!progress)return;
@@ -2269,7 +2269,7 @@ qteInterval=setInterval(()=>{
 remaining-=.1;
 if(remaining<0)remaining=0;
 timer.textContent=Math.ceil(remaining)+" SEGUNDOS";
-progress.style.width=(remaining/10*100)+"%";
+progress.style.width=(remaining/5*100)+"%";
 if(remaining<=0)resolveQTE(-1);
 },100);
 }
@@ -2333,10 +2333,10 @@ if(decisionLocked)return;
 const efectosPreguntaClave={
  scene7SophiaTruth:{personaje:"SOPHIA",siguiente:"scene7SophiaClose",aplica:game.sophia_escape!=="door"},
  scene7SophiaLie:{personaje:"SOPHIA",siguiente:"scene7SophiaClose",aplica:game.sophia_escape!=="door"},
- scene7RossiTruth:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
- scene7RossiLie:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
- scene7RossiCover:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
- scene7RossiForced:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
+ scene7RossiTruth:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
+ scene7RossiLie:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
+ scene7RossiCover:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
+ scene7RossiForced:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
  scene7CarlTruth:{personaje:"CARL",siguiente:"scene7CarlEnd",aplica:true},
  scene7CarlLie:{personaje:"CARL",siguiente:"scene7CarlEnd",aplica:true},
  scene7JohnnyTruth:{personaje:"JHONNY",siguiente:"scene7JohnnyEnd",aplica:true},
