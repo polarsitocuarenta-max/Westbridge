@@ -102,6 +102,35 @@ animation:phraseReveal 2s ease forwards;
 40%,85%{opacity:1;transform:translateY(0)}
 100%{opacity:0}
 }
+.butterfly-card{
+  padding:17px;
+  margin:12px 0;
+  border:1px solid #49232d;
+  background:#151014;
+  cursor:pointer;
+  text-align:left;
+}
+.butterfly-card.unlocked{
+  border-color:#75404a;
+}
+.butterfly-card h3{
+  color:#c58b99;
+  font-size:17px;
+  font-weight:normal;
+  margin-bottom:7px;
+}
+.butterfly-card p{
+  color:#a58b90;
+  font-size:12px;
+  line-height:1.6;
+}
+.butterfly-card.locked h3{
+  color:#777078;
+}
+.butterfly-symbol{
+  font-size:23px;
+  margin-right:10px;
+}
 @media(max-width:500px){
 .page{justify-content:flex-start;padding:30px 22px}
 .top{margin-bottom:40px}
@@ -138,7 +167,10 @@ animation:phraseReveal 2s ease forwards;
 
 <section id="game">
 <div class="game-heading"><h2>WESTBRIDGE</h2><p id="sceneLabel">PRÓLOGO</p></div>
-<div class="game-tools"><button class="tool-button" onclick="openCharacters()">PERSONAJES</button></div>
+<div class="game-tools" style="gap:10px;flex-wrap:wrap">
+<button class="tool-button" onclick="openCharacters()">PERSONAJES</button>
+<button class="tool-button" onclick="openButterflyCollection()">EFECTOS MARIPOSA</button>
+</div>
 <div class="story" id="story"></div>
 <div id="choices"></div>
 <button id="nextButton" class="continue" style="display:none" onclick="nextStep()">CONTINUAR</button>
@@ -162,7 +194,24 @@ animation:phraseReveal 2s ease forwards;
 <button onclick="closeCharacters()">CERRAR</button>
 </div>
 </div>
+<div id="butterflyCollection" class="modal">
+  <div class="modal-content">
+    <p class="eyebrow">ARCHIVO DE CONSECUENCIAS</p>
+    <h2>EFECTOS MARIPOSA</h2>
+    <p id="butterflyCount" style="text-align:center;color:#a58b90;margin-bottom:25px"></p>
+    <div id="butterflyList"></div>
+    <button onclick="closeButterflyCollection()">CERRAR</button>
+  </div>
+</div>
 
+<div id="butterflyDetail" class="modal">
+  <div class="modal-content">
+    <p class="eyebrow">EFECTO MARIPOSA DESBLOQUEADO</p>
+    <h2 id="butterflyDetailTitle"></h2>
+    <div id="butterflyDetailText"></div>
+    <button onclick="closeButterflyDetail()">VOLVER</button>
+  </div>
+</div>
 <div id="butterflyTransition"><div class="butterfly">🦋</div></div>
 <div id="butterflyEffect">
 <div class="butterflies">
@@ -235,7 +284,144 @@ let qteTimeout=null;
 let decisionLocked=false;
 let butterflyTimeout=null;
 let specialButterflyTimeout=null;
+  
+/* COLECCIÓN DE EFECTOS MARIPOSA */
 
+const butterflyCollectionData = [
+{
+ id:"glass",
+ title:"El vidrio roto",
+ origin:"Sophia rompe el vidrio de la ventana.",
+ consequences:[
+ "Jhonny y Kally pueden descubrir el vidrio roto.",
+ "Rossi y Nicholas pueden descubrirlo.",
+ "Sophia queda comprometida por lo ocurrido.",
+ "Vargas puede enterarse de la rotura."
+ ],
+ unlocked:g=>g.sophia_broke_window===true
+},
+{
+ id:"hit",
+ title:"La agresión a Rossi",
+ origin:"Nicholas golpea a Rossi.",
+ consequences:[
+ "Vargas puede inculpar todavía más a Nicholas.",
+ "La relación entre Rossi y Nicholas cae hasta su nivel mínimo."
+ ],
+ unlocked:g=>g.rossi_golpe===true
+},
+{
+ id:"hug",
+ title:"Un abrazo inesperado",
+ origin:"Jhonny y Kally se abrazan.",
+ consequences:[
+ "Se establece una cercanía especial entre ambos.",
+ "Puede abrirse la posibilidad de una relación futura."
+ ],
+ unlocked:g=>["SI_TRANQUILO","DESAFIO"].includes(g.jhonny_entrada_decision)
+},
+{
+ id:"cameras",
+ title:"Las cámaras",
+ origin:"Carl revela información sobre las cámaras.",
+ consequences:g=>{
+  const police=g.carl_policia_camaras===true;
+  const teens=g.carl_conto_camaras_thomas===true;
+
+  if(police&&teens)
+   return ["La policía tiene las pruebas.","Los adolescentes también tienen las pruebas."];
+
+  if(police)
+   return ["Solamente la policía tiene las pruebas de las cámaras."];
+
+  return ["Solamente los adolescentes tienen las pruebas de las cámaras."];
+ },
+ unlocked:g=>g.carl_interrogatorio!==null &&
+  (g.carl_policia_camaras===true||g.carl_conto_camaras_thomas===true)
+},
+{
+ id:"sophia",
+ title:"El escape sospechoso",
+ origin:"Sophia escapa por una vía distinta de la puerta principal.",
+ consequences:[
+ "Vargas puede tener más dificultades para creerle a Sophia.",
+ "La desconfianza puede afectar futuros interrogatorios."
+ ],
+ unlocked:g=>g.sophia_escape!==null&&g.sophia_escape!=="door"
+},
+{
+ id:"johnny",
+ title:"La declaración de Jhonny",
+ origin:"Jhonny declara si estaba disfrazado de negro.",
+ consequences:g=>g.jhonny_interrogatorio==="VERDAD"
+ ?[
+   "Vargas aumenta su confianza en Jhonny.",
+   "Puede creerle más adelante."
+  ]
+ :[
+   "Vargas tiene más dificultades para confiar en Jhonny.",
+   "La búsqueda del sospechoso vestido de negro continúa."
+  ],
+ unlocked:g=>g.jhonny_interrogatorio==="VERDAD"||
+  g.jhonny_interrogatorio==="MENTIRA"
+}
+];
+
+function openButterflyCollection(){
+ stopQteTimer();
+ renderButterflyCollection();
+ document.getElementById("butterflyCollection").style.display="block";
+}
+
+function closeButterflyCollection(){
+ document.getElementById("butterflyCollection").style.display="none";
+ if(document.getElementById("game").style.display==="block"&&qteConfigs[game.phase])startQteTimer();
+}
+
+function renderButterflyCollection(){
+ const list=document.getElementById("butterflyList");
+ const unlocked=butterflyCollectionData.filter(e=>e.unlocked(game)).length;
+
+ document.getElementById("butterflyCount").textContent=
+ `${unlocked} DE ${butterflyCollectionData.length} EFECTOS DESBLOQUEADOS`;
+
+ list.innerHTML=butterflyCollectionData.map(effect=>{
+  const active=effect.unlocked(game);
+  return `
+   <div class="butterfly-card ${active?"unlocked":"locked"}"
+    ${active?`onclick="openButterflyDetail('${effect.id}')"`:""}>
+    <h3><span class="butterfly-symbol">${active?"🦋":"···"}</span>${effect.title}</h3>
+    <p>${active?"DESBLOQUEADO":"POR DESCUBRIR"}</p>
+   </div>`;
+ }).join("");
+}
+
+function openButterflyDetail(id){
+ const effect=butterflyCollectionData.find(e=>e.id===id);
+ if(!effect||!effect.unlocked(game))return;
+
+ const consequences=typeof effect.consequences==="function"
+  ?effect.consequences(game):effect.consequences;
+
+ document.getElementById("butterflyDetailTitle").textContent=effect.title;
+ document.getElementById("butterflyDetailText").innerHTML=`
+  <div class="character">
+   <h3>Origen</h3>
+   <p>${effect.origin}</p>
+  </div>
+  <div class="character">
+   <h3>Consecuencias</h3>
+   <ul style="padding-left:20px;color:#c0b4b7;line-height:1.8">
+    ${consequences.map(c=>`<li>${c}</li>`).join("")}
+   </ul>
+  </div>`;
+
+ document.getElementById("butterflyDetail").style.display="block";
+}
+
+function closeButterflyDetail(){
+ document.getElementById("butterflyDetail").style.display="none";
+}
 /* ESCENAS */
 
 const scenes={
@@ -1088,64 +1274,397 @@ function relacionRossiBuena(g){
   return nivel>=4 && nivel<=5;
 }
 
-function resumenDecision(titulo, elegido, opciones, consecuencia){
-  const filas=opciones.map(([id,etiqueta,alternativa])=>{
-    const activa=id===elegido;
-    const estado=elegido==null?"NO DISPONIBLE EN ESTA RUTA":(activa?"ELEGISTE":"NO ELEGISTE");
-    return `<li><strong>${estado}:</strong> ${etiqueta}${activa?`<br><span class="muted">Consecuencia: ${consecuencia||"La decisión quedó registrada."}</span>`:`<br><span class="muted">Si se hubiera elegido: ${alternativa}</span>`}</li>`;
-  }).join("");
-  return `<div class="character"><h3>${titulo}</h3><ul>${filas}</ul></div>`;
+function resumenDecision(titulo, elegido, opciones, consecuencia, automatica=false){
+  if(elegido===null || elegido===undefined) return "";
+
+  const seleccion=opciones.find(([id])=>id===elegido);
+  if(!seleccion) return "";
+
+  return `
+    <div class="character">
+      <h3>${titulo}</h3>
+      <p><strong>${automatica?"Resultado automático":"Decisión tomada"}:</strong> ${seleccion[1]}</p>
+      <p><strong>Consecuencia:</strong> ${consecuencia}</p>
+    </div>`;
 }
+
 function construirResumenPrologo(g){
-  const ropa={A:"Jeans oscuros, remera negra y zapatillas",B:"Pantalón claro, blusa y botas",C:"Pantalón de vestir, camisa y zapatos",D:"Falda, suéter y botas"};
-  const charla1={A:"Insistir para que Nicholas le cuente",B:"Dejarlo procesar lo que escuchó"};
-  const decision3={A:"Aceptar acompañarlo",B:"Dudar, pero terminar yendo",C:"Negarse y después salir detrás de él"};
-  const escape={door:"Puerta principal",window:"Ventana de la planta baja",upstairs:"Segundo piso"};
-  const ventana={metal:"Liberar el cierre con un objeto metálico",brick:"Romper el vidrio con un ladrillo"};
-  const jdec={burlarse:"Hacer la broma con sus amigos",calm:"Mantener la broma bajo control"};
-  const entrada={SI_TRANQUILO:"Permitir que Jhonny entrara",DESAFIO:"Desafiarlo a entrar",NO_AFUERA:"Pedirle que se quedara afuera"};
-  let html=`<p class="muted">Este registro reúne las decisiones tomadas durante el prólogo, las alternativas disponibles y las consecuencias que quedaron guardadas para los próximos capítulos.</p>`;
+  const ropa={
+    A:"Jeans oscuros, remera negra y zapatillas",
+    B:"Pantalón claro, blusa y botas",
+    C:"Pantalón de vestir, camisa y zapatos",
+    D:"Falda, suéter y botas"
+  };
+
+  const charla1={
+    A:"Insistir para que Nicholas le cuente",
+    B:"Dejarlo procesar lo que escuchó"
+  };
+
+  const decision3={
+    A:"Aceptar acompañarlo",
+    B:"Dudar, pero terminar yendo",
+    C:"Negarse y después salir detrás de él"
+  };
+
+  const respuestaNicholas={
+    angry:"Nicholas respondió enojado",
+    normal:"Nicholas respondió con normalidad"
+  };
+
+  const acercamiento={
+    A:"Llamar a Matthew en voz alta",
+    B:"Acercarse en silencio"
+  };
+
+  const puerta={
+    A:"Ayudar a Nicholas a derribarla",
+    B:"Insistir en que no la rompiera"
+  };
+
+  const entrada={
+    SI_TRANQUILO:"Permitir que Jhonny entrara",
+    DESAFIO:"Desafiarlo a entrar",
+    NO_AFUERA:"Pedirle que se quedara afuera"
+  };
+
+  const escape={
+    door:"Puerta principal",
+    window:"Ventana de la planta baja",
+    upstairs:"Segundo piso"
+  };
+
+  const ventana={
+    metal:"Liberar el cierre con un objeto metálico",
+    brick:"Romper el vidrio con un ladrillo"
+  };
+
+  const broma={
+    burlarse:"Hacer la broma con sus amigos",
+    calm:"Mantener la broma bajo control"
+  };
+
+  const interrogatorioRossi={
+    VERDAD:"Decir la verdad",
+    MENTIRA:"Mentir",
+    ENCUBRIMIENTO:"Encubrir a Nicholas",
+    SILENCIO:"No poder responder",
+    VERDAD_FORZADA:"Contar lo ocurrido por la mala relación"
+  };
+
+  const interrogatorioSophia={
+    VERDAD_OBLIGATORIA:"Decir la verdad porque no tenía otra opción",
+    VERDAD:"Contar lo que vio y por dónde escapó",
+    MENTIRA:"Afirmar que Matthew la amenazó con un cuchillo"
+  };
+
+  const interrogatorioCarl={
+    VERDAD:"Revelar las cámaras",
+    MENTIRA:"Ocultar las grabaciones",
+    VERDAD_OBLIGATORIA:"Contar la verdad sin elección"
+  };
+
+  const interrogatorioJohnny={
+    VERDAD:"Admitir que estaba disfrazado y quería asustar a Matthew",
+    MENTIRA:"Negar ser el hombre de negro o justificar su presencia"
+  };
+
+  let html="";
+
   html+=`<h3 class="decision-title">ROSSI</h3>`;
-  html+=`<div class="character"><p><strong>Vestimenta conservada:</strong> ${ropaElegidaRossi(g)}. Rossi mantiene durante el interrogatorio el conjunto que eligió al principio del prólogo.</p><p><strong>Escala de relación con Nicholas:</strong> ${Number(g.relacion_rossi_nicholas)>=4&&Number(g.relacion_rossi_nicholas)<=5?"buena (4–5)":"mala (1–3)"}. Esta escala determina si Rossi intenta encubrirlo automáticamente cuando no entró a la casa y no fue golpeada.</p></div>`;
-  html+=resumenDecision("Ropa",g.ropa_rossi,[...Object.entries(ropa).map(([k,v])=>[k,v,"Rossi habría usado ese conjunto durante la noche."])],"La ropa elegida quedó registrada.");
-  html+=resumenDecision("Cuando Nicholas no quiso explicar la llamada",g.rossi_insistio?"A":"B",[["A",charla1.A,"Nicholas habría tenido más espacio para procesar la noticia."],["B",charla1.B,"Rossi habría insistido y aumentado la tensión entre ambos."]],g.rossi_insistio?"Rossi insistió; la conversación se tensó.":"Rossi le dio espacio.");
-  html+=resumenDecision("Decisión de acompañar a Nicholas",g.decision3, Object.entries(decision3).map(([k,v])=>[k,v,"La discusión y la confianza entre ambos habrían seguido otra dirección."]),"Rossi terminó yendo a la casa de Matthew.");
-  html+=resumenDecision("Respuesta de Nicholas ante la preocupación de Rossi",g.rossi_respuesta_nicholas,[["angry","Responder enojado","La discusión habría sido más tranquila."],["normal","Responder con normalidad","Nicholas habría levantado la voz y reducido la confianza."]],g.rossi_respuesta_nicholas==="angry"?"Nicholas respondió con enojo.":"Nicholas respondió con normalidad.");
-  html+=resumenDecision("Cómo se acercaron a la puerta",g.rossi_grito?"A":"B",[["A","Llamar a Matthew en voz alta","Rossi y Nicholas se habrían acercado en silencio."],["B","Acercarse en silencio","Nicholas habría llamado a Matthew y podría haber escuchado otra respuesta."]],g.rossi_grito?"Nicholas llamó a Matthew y escuchó ruidos.":"Se acercaron sin anunciarse.");
-  html+=resumenDecision("Reacción ante la puerta",g.rossi_ayudo_puerta?"A":"B",[["A","Ayudar a Nicholas a derribarla","Nicholas habría intentado entrar solo y Rossi podría haber quedado afuera."],["B","Insistir en que no la rompiera","Rossi habría evitado el forcejeo, aunque Nicholas habría seguido intentando entrar."]],g.rossi_golpe?"Nicholas golpeó a Rossi y la relación se deterioró.":g.rossi_ayudo_puerta?"Rossi ayudó a abrir la puerta.":"Rossi intentó detenerlo.");
-  html+=resumenDecision("Entrar o quedarse afuera",g.rossi_entro_casa===true?"A":"B",[["A","Entrar a la casa","Rossi habría quedado dentro de la escena y tendría que explicar su presencia."],["B","Quedarse afuera","Rossi habría tenido una versión distinta de lo ocurrido dentro."]],g.rossi_entro_casa?"Rossi entró.":"Rossi se quedó afuera.");
-  html+=resumenDecision("Interrogatorio de Rossi",g.rossi_interrogatorio,[["VERDAD","Decir la verdad","Vargas habría podido detectar inconsistencias en su relato."],["MENTIRA","Mentir","Las cámaras o los testimonios podrían desmentirla."],["ENCUBRIMIENTO","Encubrir a Nicholas","Vargas habría sospechado de la versión."],["SILENCIO","No poder responder","La falta de respuesta habría dejado preguntas abiertas."],["VERDAD_FORZADA","Contar lo ocurrido por la mala relación","La declaración habría perjudicado a Nicholas."]],g.rossi_interrogatorio==="SILENCIO"?"Rossi quedó bloqueada.":"Su declaración quedó registrada.");
+
+  html+=`
+    <div class="character">
+      <p><strong>Vestimenta:</strong> ${ropaElegidaRossi(g)}.</p>
+      <p><strong>Relación con Nicholas:</strong> ${Number(g.relacion_rossi_nicholas)>=4?"Buena":"Deteriorada"}.</p>
+    </div>`;
+
+  html+=resumenDecision(
+    "Vestimenta",
+    g.ropa_rossi,
+    Object.entries(ropa).map(([id,texto])=>[id,texto]),
+    "Rossi conservó el conjunto elegido durante el prólogo."
+  );
+
+  html+=resumenDecision(
+    "Cuando Nicholas no quiso explicar la llamada",
+    g.rossi_insistio?"A":"B",
+    Object.entries(charla1).map(([id,texto])=>[id,texto]),
+    g.rossi_insistio
+      ?"Rossi insistió y la conversación se tensó."
+      :"Rossi decidió darle espacio a Nicholas."
+  );
+
+  html+=resumenDecision(
+    "Decisión de acompañar a Nicholas",
+    g.decision3,
+    Object.entries(decision3).map(([id,texto])=>[id,texto]),
+    g.decision3==="C"
+      ?"Rossi primero se negó, pero terminó saliendo detrás de Nicholas."
+      :"Rossi terminó acompañándolo a la casa de Matthew."
+  );
+
+  html+=resumenDecision(
+    "Respuesta de Nicholas",
+    g.rossi_respuesta_nicholas,
+    Object.entries(respuestaNicholas).map(([id,texto])=>[id,texto]),
+    g.rossi_respuesta_nicholas==="angry"
+      ?"Nicholas respondió con enojo y la relación entre ambos se deterioró."
+      :"Nicholas respondió con normalidad."
+  );
+
+  html+=resumenDecision(
+    "Acercamiento a la puerta",
+    g.rossi_grito?"A":"B",
+    Object.entries(acercamiento).map(([id,texto])=>[id,texto]),
+    g.rossi_grito
+      ?"Nicholas llamó a Matthew y ambos escucharon ruidos."
+      :"Se acercaron sin anunciarse."
+  );
+
+  html+=resumenDecision(
+    "Reacción ante la puerta",
+    g.rossi_ayudo_puerta?"A":"B",
+    Object.entries(puerta).map(([id,texto])=>[id,texto]),
+    g.rossi_golpe
+      ?"Nicholas golpeó a Rossi. La relación entre ambos se deterioró."
+      :g.rossi_ayudo_puerta
+        ?"Rossi ayudó a Nicholas a derribar la puerta."
+        :"Rossi intentó detener a Nicholas y él siguió intentando entrar."
+  );
+
+  const decisionEntradaRossi=
+    g.rossi_entro_casa===true?"A":
+    g.rossi_entro_casa===false?"B":null;
+
+  html+=resumenDecision(
+    "Entrar o quedarse afuera",
+    decisionEntradaRossi,
+    [
+      ["A","Entrar a la casa"],
+      ["B","Quedarse afuera"]
+    ],
+    g.rossi_entro_casa===true
+      ?"Rossi entró a la casa y quedó involucrada directamente en lo ocurrido."
+      :"Rossi permaneció afuera mientras Nicholas entraba."
+  );
+
+  html+=resumenDecision(
+    "Interrogatorio de Rossi",
+    g.rossi_interrogatorio,
+    Object.entries(interrogatorioRossi).map(([id,texto])=>[id,texto]),
+    g.rossi_interrogatorio==="SILENCIO"
+      ?"Rossi quedó bloqueada y no pudo responder."
+      :g.rossi_interrogatorio==="VERDAD_FORZADA"
+        ?"Rossi contó lo ocurrido porque la situación no le permitió encubrir a Nicholas."
+        :g.rossi_interrogatorio==="ENCUBRIMIENTO"
+          ?"Rossi intentó proteger a Nicholas, pero Vargas desconfió de su versión."
+          :g.rossi_interrogatorio==="MENTIRA"
+            ?"Rossi mintió y Vargas no creyó su declaración."
+            :"Rossi contó lo ocurrido y su declaración quedó registrada."
+  );
 
   html+=`<h3 class="decision-title">SOPHIA</h3>`;
-  html+=resumenDecision("Primera conversación con Matthew",g.sophia_dialogue1,[["A","Preguntarle directamente qué sucede","Matthew habría reaccionado de otra manera."],["B","Intentar tranquilizarlo","Sophia habría buscado ganar su confianza."],["C","Exigirle que explique la fotografía","La discusión podría haberse vuelto más tensa."]],"La conversación condicionó la reacción de Matthew.");
-  html+=resumenDecision("Reacción ante la fotografía",g.sophia_dialogue2,[["A","Decir que llamaría a alguien","Matthew habría temido que otros conocieran el secreto."],["B","Quedarse y pedir explicaciones","Sophia habría intentado descubrir qué ocurría."],["C","Exigir saber qué tenía que ver Benjamin","La discusión habría sido más directa."]],"Sophia presenció la reacción de Matthew y decidió escapar.");
-  html+=resumenDecision("Salida de la casa",g.sophia_escape,Object.entries(escape).map(([k,v])=>[k,v,"La salida habría dejado rastros y registros distintos."]),`Sophia escapó por ${escape[g.sophia_escape]||"una salida no registrada"}${sophiaCortada(g)?" y terminó cortada por el vidrio":""}.`);
-  if(g.qte_results&&Object.keys(g.qte_results).length){const nombres={qteDoor:"QTE de la puerta",qteMetal:"QTE del cierre de la ventana",qteBrick:"QTE del vidrio",qteChair:"QTE de la silla",qteWindow:"QTE de la ventana del piso superior",qteRoof:"QTE del techo",qteGarden:"QTE del descenso"};html+=`<div class="character"><h3>Resultados de los QTE de Sophia</h3><ul>${Object.entries(g.qte_results).map(([k,v])=>`<li>${nombres[k]||k}: <strong>${v?"ÉXITO":"FALLO"}</strong></li>`).join("")}</ul></div>`;}
-  if(g.sophia_escape==="window") html+=resumenDecision("Método para abrir la ventana",g.sophia_window_method,Object.entries(ventana).map(([k,v])=>[k,v,"Sophia habría salido por una ventana con un estado distinto."]),g.sophia_broke_window?"El vidrio se rompió.":"La ventana se abrió sin romperse.");
-  html+=resumenDecision("Interrogatorio de Sophia",g.sophia_interrogatorio,[["VERDAD_OBLIGATORIA","Decir la verdad por haber salido por la puerta","No había opción de mentir en esta rama."],["VERDAD","Contar lo que vio y por dónde escapó","Vargas habría escuchado su versión completa."],["MENTIRA","Afirmar que Matthew la amenazó con un cuchillo","Vargas no le creyó por falta de antecedentes que respaldaran esa acusación."]],g.sophia_interrogatorio==="MENTIRA"?"Vargas desconfió de su acusación.":"Sophia explicó su salida, aunque Vargas dudó de los documentos y las fotografías.");
+
+  html+=resumenDecision(
+    "Primera conversación con Matthew",
+    g.sophia_dialogue1,
+    [
+      ["A","Preguntarle directamente qué sucede"],
+      ["B","Intentar tranquilizarlo"],
+      ["C","Exigirle que explique la fotografía"]
+    ],
+    "La conversación condicionó la reacción de Matthew."
+  );
+
+  html+=resumenDecision(
+    "Reacción ante la fotografía",
+    g.sophia_dialogue2,
+    [
+      ["A","Decir que llamaría a alguien"],
+      ["B","Quedarse y pedir explicaciones"],
+      ["C","Exigir saber qué tenía que ver Benjamin"]
+    ],
+    "Sophia presenció la reacción de Matthew y decidió escapar."
+  );
+
+  html+=resumenDecision(
+    "Salida de la casa",
+    g.sophia_escape,
+    Object.entries(escape).map(([id,texto])=>[id,texto]),
+    `Sophia escapó por ${escape[g.sophia_escape]||"una salida no registrada"}${sophiaCortada(g)?" y terminó cortada por el vidrio":""}.`
+  );
+
+  const nombresQTE={
+    qteDoor:"QTE de la puerta",
+    qteMetal:"QTE del cierre de la ventana",
+    qteBrick:"QTE del vidrio",
+    qteChair:"QTE de la silla",
+    qteWindow:"QTE de la ventana del piso superior",
+    qteRoof:"QTE del techo",
+    qteGarden:"QTE del descenso"
+  };
+
+  if(g.qte_results && Object.keys(g.qte_results).length){
+    html+=`
+      <div class="character">
+        <h3>Resultados de los QTE de Sophia</h3>
+        <ul>
+          ${Object.entries(g.qte_results).map(([id,resultado])=>`
+            <li>
+              <strong>${nombresQTE[id]||id}:</strong>
+              ${resultado?"Éxito":"Fallo"}
+            </li>
+          `).join("")}
+        </ul>
+      </div>`;
+  }
+
+  if(g.sophia_escape==="window"){
+    html+=resumenDecision(
+      "Método para abrir la ventana",
+      g.sophia_window_method,
+      Object.entries(ventana).map(([id,texto])=>[id,texto]),
+      g.sophia_broke_window
+        ?"El vidrio se rompió y Sophia salió por la ventana."
+        :"Sophia consiguió abrir la ventana sin romper el vidrio."
+    );
+  }
+
+  html+=resumenDecision(
+    "Interrogatorio de Sophia",
+    g.sophia_interrogatorio,
+    Object.entries(interrogatorioSophia).map(([id,texto])=>[id,texto]),
+    g.sophia_interrogatorio==="MENTIRA"
+      ?"Vargas desconfió de su acusación."
+      :g.sophia_interrogatorio==="VERDAD_OBLIGATORIA"
+        ?"Sophia tuvo que contar la verdad porque su ruta no le permitía mentir."
+        :"Sophia explicó lo que había visto y cómo había escapado."
+  );
 
   html+=`<h3 class="decision-title">JHONNY</h3>`;
-  html+=resumenDecision("La broma",g.johnny_decision,Object.entries(jdec).map(([k,v])=>[k,v,"Sus amigos y la situación de la broma habrían cambiado."]),"Jhonny llegó vestido de negro con el disfraz.");
-  html+=resumenDecision("La entrada de Jhonny",g.jhonny_entrada_decision,Object.entries(entrada).map(([k,v])=>[k,v,"Su ubicación durante el descubrimiento habría sido diferente."]),"La decisión determinó si Jhonny entró o permaneció afuera.");
-  html+=resumenDecision("Interrogatorio de Jhonny",g.jhonny_interrogatorio,[["VERDAD","Admitir que estaba disfrazado y quería asustar a Matthew","La policía habría conocido el motivo de su presencia."],["MENTIRA","Negar ser el hombre de negro o justificar su presencia","La versión podía entrar en conflicto con las cámaras y con Kally."]],g.jhonny_interrogatorio==="VERDAD"?"Admitió la broma y terminó angustiado por sus amigos.":"Intentó ocultar la broma.");
+
+  html+=resumenDecision(
+    "La broma",
+    g.johnny_decision,
+    Object.entries(broma).map(([id,texto])=>[id,texto]),
+    g.johnny_decision==="burlarse"
+      ?"Jhonny hizo la broma con sus amigos y llegó vestido de negro."
+      :"Jhonny mantuvo la broma bajo control antes de llegar."
+  );
+
+  html+=resumenDecision(
+    "Interrogatorio de Jhonny",
+    g.jhonny_interrogatorio,
+    Object.entries(interrogatorioJohnny).map(([id,texto])=>[id,texto]),
+    g.jhonny_interrogatorio==="VERDAD"
+      ?"Admitió la broma y terminó angustiado por sus amigos."
+      :"Intentó ocultar la broma y su presencia en la casa."
+  );
 
   html+=`<h3 class="decision-title">KALLY</h3>`;
-  html+=resumenDecision("Permitir que Jhonny entrara",g.jhonny_entrada_decision,Object.entries(entrada).map(([k,v])=>[k,v,"La posición de Jhonny durante el hallazgo habría sido distinta."]),"Kally decidió si Jhonny entraba o se quedaba afuera.");
-  html+=resumenDecision("Declaración sobre Jhonny",g.kally_culpo_jhonny===true?"VERDAD":g.kally_culpo_jhonny===false?"MENTIRA":null,[["VERDAD","Decir que el chico era Jhonny","La identidad de Jhonny quedaría confirmada."],["MENTIRA","Decir que era un amigo cuyo nombre no recuerda","Vargas sospecharía y podría detectar contradicciones."]],g.kally_culpo_jhonny?"Kally identificó a Jhonny.":"Kally ocultó su identidad.");
+
+  html+=resumenDecision(
+    "Permitir que Jhonny entrara",
+    g.jhonny_entrada_decision,
+    Object.entries(entrada).map(([id,texto])=>[id,texto]),
+    g.jhonny_entrada_decision==="NO_AFUERA"
+      ?"Jhonny permaneció afuera."
+      :g.jhonny_entrada_decision==="DESAFIO"
+        ?"Jhonny entró después de ser desafiado."
+        :"Kally permitió que Jhonny entrara."
+  );
+
+  const declaracionKally=
+    g.kally_culpo_jhonny===true?"VERDAD":
+    g.kally_culpo_jhonny===false?"MENTIRA":null;
+
+  html+=resumenDecision(
+    "Declaración sobre Jhonny",
+    declaracionKally,
+    [
+      ["VERDAD","Decir que el chico era Jhonny"],
+      ["MENTIRA","Decir que era un amigo cuyo nombre no recuerda"]
+    ],
+    g.kally_culpo_jhonny
+      ?"Kally identificó a Jhonny."
+      :"Kally ocultó su identidad y Vargas desconfió de su declaración."
+  );
 
   html+=`<h3 class="decision-title">CARL</h3>`;
-  html+=resumenDecision("Contarle a Thomas lo de las cámaras",g.carl_conto_camaras_thomas?"A":"B",[["A","Contarle lo que vio","Thomas habría conocido la grabación antes de llegar."],["B","Guardarse la información","Carl habría sido el único que conocía esa grabación."]],g.carl_conto_camaras_thomas?"Carl compartió la información con Thomas.":"Carl se guardó la información.");
-  html+=resumenDecision("Interrogatorio de Carl",g.carl_interrogatorio,[["VERDAD","Revelar las cámaras","La policía habría recibido información sobre el hombre vestido de negro."],["MENTIRA","Decir que hacía una corrida matutina con Thomas","La declaración chocó con el mensaje y el relato de Thomas."],["VERDAD_OBLIGATORIA","Contar la verdad sin elección","Carl no había compartido antes la información con Thomas."]],g.carl_policia_camaras?"La policía conoció las grabaciones.":"La policía no recibió las grabaciones de Carl.");
 
-  html+=`<h3 class="decision-title">THOMAS</h3><div class="character"><p>Thomas no tuvo decisiones de mentira o verdad: contó lo ocurrido, explicó por qué iba a la casa y mostró los mensajes de Matthew, incluido el recibido a las 20:50.${g.carl_interrogatorio==="MENTIRA"?" Su relato contradijo la versión de Carl sobre la supuesta corrida matutina.":""}</p></div>`;
-  html+=`<h3 class="decision-title">NICHOLAS</h3><div class="character"><p>Nicholas contó que creía que Benjamin podía estar en la planta alta y explicó la fotografía que Matthew había tenido. La policía confirmó que no encontró ninguna fotografía. Su relato y su reacción agresiva hicieron que los agentes desconfiaran de él. <strong>Resultado: Nicholas fue detenido como principal sospechoso.</strong></p></div>`;
-  html+=`<h3 class="decision-title">EFECTOS MARIPOSA DEL INTERROGATORIO</h3><div class="character"><ul>
-  <li><strong>Sophia:</strong> ${g.sophia_escape==="door"?"No aparece: salió por la puerta.":"Aparece después de responder la pregunta sobre su huida, tanto si dice la verdad como si miente."}</li>
-  <li><strong>Rossi:</strong> ${g.rossi_interrogatorio==="SILENCIO"?"No aparece: quedó en shock y no pudo responder.":"Aparece inmediatamente después de su respuesta en la pregunta clave."}</li>
-  <li><strong>Carl:</strong> ${g.carl_interrogatorio?"Aparece inmediatamente después de responder si revela o no las cámaras.":"No llegó a responder la pregunta clave."}</li>
-  <li><strong>Jhonny:</strong> ${g.jhonny_interrogatorio?"Aparece inmediatamente después de admitir o negar la broma.":"No llegó a responder la pregunta clave."}</li>
-  </ul></div>`;
-  html+=`<div class="end-note">FIN DEL PRÓLOGO<br><br>LAS DECISIONES QUEDAN GUARDADAS.<br>LA HISTORIA CONTINÚA.</div>`;
+  const decisionCamaras=
+    g.carl_conto_camaras_thomas===true?"A":
+    g.carl_conto_camaras_thomas===false?"B":null;
+
+  html+=resumenDecision(
+    "Contarle a Thomas lo de las cámaras",
+    decisionCamaras,
+    [
+      ["A","Contarle lo que vio"],
+      ["B","Guardarse la información"]
+    ],
+    g.carl_conto_camaras_thomas
+      ?"Carl compartió la información con Thomas antes de llegar."
+      :"Carl decidió guardarse la información sobre las cámaras."
+  );
+
+  html+=resumenDecision(
+    "Interrogatorio de Carl",
+    g.carl_interrogatorio,
+    Object.entries(interrogatorioCarl).map(([id,texto])=>[id,texto]),
+    g.carl_policia_camaras
+      ?"La policía conoció las grabaciones y supo de la presencia del hombre vestido de negro."
+      :"Carl no le entregó las grabaciones a la policía."
+  );
+
+  html+=`<h3 class="decision-title">THOMAS</h3>
+    <div class="character">
+      <p>Thomas contó lo ocurrido, explicó por qué iba a la casa y mostró los mensajes de Matthew, incluido el recibido a las 20:50.
+      ${g.carl_interrogatorio==="MENTIRA"
+        ?"Su relato contradijo la versión de Carl sobre la supuesta corrida matutina."
+        :"No ocultó el motivo por el que se dirigía a la casa."}</p>
+    </div>`;
+
+  html+=`<h3 class="decision-title">NICHOLAS</h3>
+    <div class="character">
+      <p>Nicholas contó que creía que Benjamin podía estar en la planta alta y explicó la fotografía que Matthew habría tenido. La policía no encontró ninguna fotografía que confirmara su relato. Su reacción durante el interrogatorio aumentó las sospechas de los agentes.</p>
+      <p><strong>Resultado: Nicholas fue detenido como principal sospechoso.</strong></p>
+    </div>`;
+
+  html+=`<h3 class="decision-title">EFECTOS MARIPOSA DEL INTERROGATORIO</h3>
+    <div class="character">
+      <ul>
+        <li><strong>Sophia:</strong> ${
+          g.sophia_escape==="door"
+            ?"No aparece: salió por la puerta."
+            :"Aparece después de responder la pregunta sobre su huida."
+        }</li>
+        <li><strong>Rossi:</strong> ${
+          g.rossi_interrogatorio==="SILENCIO"
+            ?"No aparece: quedó en shock y no pudo responder."
+            :"Aparece después de su respuesta en la pregunta clave."
+        }</li>
+        <li><strong>Carl:</strong> ${
+          g.carl_interrogatorio
+            ?"Aparece después de responder si revela o no las cámaras."
+            :"No llegó a responder la pregunta clave."
+        }</li>
+        <li><strong>Jhonny:</strong> ${
+          g.jhonny_interrogatorio
+            ?"Aparece después de admitir o negar la broma."
+            :"No llegó a responder la pregunta clave."
+        }</li>
+      </ul>
+    </div>`;
+
+  html+=`
+    <div class="end-note">
+      FIN DEL PRÓLOGO<br><br>
+      LAS DECISIONES QUEDAN GUARDADAS.<br>
+      LA HISTORIA CONTINÚA.
+    </div>`;
+
   return html;
 }
 
@@ -1765,6 +2284,9 @@ stopQteTimer();
 const success=selectedIndex===config.correct;
 game.qte_last_success=success;
 game.qte_last_result=success?"success":"failure";
+
+if(!game.qte_results) game.qte_results={};
+game.qte_results[currentPhase]=success;
 
 /* La ventana solo queda registrada como rota si acierta el QTE del ladrillo. */
 if(currentPhase==="qteBrick"&&success&&game.sophia_window_method==="brick"){
