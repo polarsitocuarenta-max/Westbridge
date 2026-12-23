@@ -252,6 +252,8 @@ butterfly_scene5_seen:false,
 butterfly_effect_seen:false,
 butterfly_glass_seen:false,
 butterfly_hit_seen:false,
+butterfly_sophia_escape_seen:false,
+butterfly_cameras_unlocked:false,
 carl_conto_camaras_thomas:null,
 carl_policia_camaras:null,
 sospecha_vargas:0,
@@ -323,7 +325,7 @@ const butterflyCollectionData = [
 {
  id:"cameras",
  title:"Las cámaras",
- origin:"Carl revela información sobre las cámaras.",
+ origin:"Carl decide quién conoce la existencia de las cámaras de seguridad.",
  consequences:g=>{
   const police=g.carl_policia_camaras===true;
   const teens=g.carl_conto_camaras_thomas===true;
@@ -336,18 +338,17 @@ const butterflyCollectionData = [
 
   return ["Solamente los adolescentes tienen las pruebas de las cámaras."];
  },
- unlocked:g=>g.carl_interrogatorio!==null &&
-  (g.carl_policia_camaras===true||g.carl_conto_camaras_thomas===true)
+ unlocked:g=>g.butterfly_cameras_unlocked===true
 },
 {
  id:"sophia",
  title:"El escape sospechoso",
- origin:"Sophia escapa por una vía distinta de la puerta principal.",
+ origin:"Sophia decide escapar por una ventana en lugar de utilizar la puerta principal.",
  consequences:[
- "Vargas puede tener más dificultades para creerle a Sophia.",
- "La desconfianza puede afectar futuros interrogatorios."
+  "Vargas puede tener más dificultades para creerle a Sophia.",
+  "La desconfianza puede afectar futuros interrogatorios."
  ],
- unlocked:g=>g.interrogatorios_completados?.sophia===true
+ unlocked:g=>g.butterfly_sophia_escape_seen===true
 },
 {
  id:"johnny",
@@ -400,25 +401,15 @@ function openButterflyDetail(id){
  const effect=butterflyCollectionData.find(e=>e.id===id);
  if(!effect||!effect.unlocked(game))return;
 
- const consequences=typeof effect.consequences==="function"
-  ?effect.consequences(game):effect.consequences;
-
  document.getElementById("butterflyDetailTitle").textContent=effect.title;
  document.getElementById("butterflyDetailText").innerHTML=`
   <div class="character">
    <h3>Origen</h3>
    <p>${effect.origin}</p>
-  </div>
-  <div class="character">
-   <h3>Consecuencias</h3>
-   <ul style="padding-left:20px;color:#c0b4b7;line-height:1.8">
-    ${consequences.map(c=>`<li>${c}</li>`).join("")}
-   </ul>
   </div>`;
 
  document.getElementById("butterflyDetail").style.display="block";
 }
-
 function closeButterflyDetail(){
  document.getElementById("butterflyDetail").style.display="none";
 }
@@ -1927,37 +1918,42 @@ callback();
 /* EFECTO ESPECIAL DE LAS MARIPOSAS */
 
 function showSpecialButterfly(kind,callback){
-const overlay=document.getElementById("butterflyEffect");
-const phrase=overlay.querySelector("p");
+ const overlay=document.getElementById("butterflyEffect");
+ const phrase=overlay.querySelector("p");
+ const butterflies=overlay.querySelector(".butterflies");
 
-phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
+ phrase.innerHTML="EFECTO MARIPOSA<br>El aleteo de una simple mariposa puede causar un huracán devastador.";
 
-decisionLocked=true;
-overlay.classList.add("active");
-  const butterflies=overlay.querySelector(".butterflies");
-butterflies.style.animation="none";
-phrase.style.animation="none";
-void overlay.offsetWidth;
-butterflies.style.animation="butterflyReveal 2s ease-in-out forwards";
-phrase.style.animation="phraseReveal 2s ease forwards";
-clearTimeout(specialButterflyTimeout);
+ decisionLocked=true;
+ overlay.classList.add("active");
 
-specialButterflyTimeout=setTimeout(()=>{
-overlay.classList.remove("active");
-decisionLocked=false;
+ butterflies.style.animation="none";
+ phrase.style.animation="none";
+ void overlay.offsetWidth;
 
-if(kind==="hit")game.butterfly_hit_seen=true;
-else if(kind==="scene5")game.butterfly_scene5_seen=true;
-else{
-game.butterfly_glass_seen=true;
-game.butterfly_effect_seen=true;
+ butterflies.style.animation="butterflyReveal 2s ease-in-out forwards";
+ phrase.style.animation="phraseReveal 2s ease forwards";
+
+ clearTimeout(specialButterflyTimeout);
+
+ specialButterflyTimeout=setTimeout(()=>{
+  overlay.classList.remove("active");
+  decisionLocked=false;
+
+  if(kind==="hit")game.butterfly_hit_seen=true;
+  else if(kind==="scene5")game.butterfly_scene5_seen=true;
+  else if(kind==="escape")game.butterfly_sophia_escape_seen=true;
+  else if(kind==="cameras")game.butterfly_cameras_unlocked=true;
+  else if(kind==="glass"){
+   game.butterfly_glass_seen=true;
+   game.butterfly_effect_seen=true;
+  }
+
+  saveGame();
+  callback();
+ },2000);
 }
-
-saveGame();
-callback();
-},2000);
-}
-
+  
 /* EFECTO MARIPOSA TRAS LA RESPUESTA A LA PREGUNTA CLAVE */
 function showInterrogatoryButterfly(character,callback){
  const overlay=document.getElementById("butterflyEffect");
@@ -2103,13 +2099,16 @@ game.phase="sophiaReply2"+value;
 else if(type==="escape"){
 game.sophia_escape=value;
 game.sophia_saw_photos=true;
-if(value==="door")game.phase="sophiaDoor";
-else if(value==="window")game.phase="sophiaWindow";
-else if(value==="upstairs"){
-game.sophia_heard_voice=true;
-game.sophia_window_opened=true;
-addVargasSuspicion(1);
-game.phase="sophiaUpstairs";
+
+if(value==="door"){
+ game.phase="sophiaDoor";
+}else if(value==="window"){
+ game.phase="sophiaWindow";
+}else if(value==="upstairs"){
+ game.sophia_heard_voice=true;
+ game.sophia_window_opened=true;
+ addVargasSuspicion(1);
+ game.phase="sophiaUpstairs";
 }
 }
 else if(type==="windowMethod"){
@@ -2211,18 +2210,54 @@ game.phase="rossiOutside";
 
 saveGame();
 showButterflyTransition(()=>{
+
 if(game.phase==="rossiHit"&&!game.butterfly_hit_seen){
-showSpecialButterfly("hit",()=>{
-renderStep();
-window.scrollTo(0,0);
-});
-return;
-}
-renderStep();
-window.scrollTo(0,0);
-});
+ showSpecialButterfly("hit",()=>{
+  renderStep();
+  window.scrollTo(0,0);
+ });
+ return;
 }
 
+if(
+ (type==="escape"&&game.sophia_escape!=="door")&&
+ !game.butterfly_sophia_escape_seen
+){
+ showSpecialButterfly("escape",()=>{
+  renderStep();
+  window.scrollTo(0,0);
+ });
+ return;
+}
+
+if(
+ type==="carlCameras"&&
+ game.carl_conto_camaras_thomas===false&&
+ !game.butterfly_cameras_unlocked
+){
+ showSpecialButterfly("cameras",()=>{
+  renderStep();
+  window.scrollTo(0,0);
+ });
+ return;
+}
+
+if(
+ type==="scene7Carl"&&
+ game.carl_conto_camaras_thomas===true&&
+ !game.butterfly_cameras_unlocked
+){
+ showSpecialButterfly("cameras",()=>{
+  renderStep();
+  window.scrollTo(0,0);
+ });
+ return;
+}
+
+renderStep();
+window.scrollTo(0,0);
+});
+  
 /* QTE */
 
 function stopQteTimer(){
@@ -2297,6 +2332,20 @@ game.phase=success?config.success:config.failure;
 
 saveGame();
 showButterflyTransition(()=>{
+
+if(
+ currentPhase==="qteBrick"&&
+ success&&
+ game.sophia_broke_window&&
+ !game.butterfly_glass_seen
+){
+ showSpecialButterfly("glass",()=>{
+  renderStep();
+  window.scrollTo(0,0);
+ });
+ return;
+}
+
 renderStep();
 window.scrollTo(0,0);
 });
