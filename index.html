@@ -2329,29 +2329,6 @@ return{truthForced:false,lieBelieved:null,reason:"not_decided"};
 function nextStep(){
 if(decisionLocked)return;
 
-/* EFECTOS MARIPOSA EN LA PREGUNTA CLAVE, INMEDIATAMENTE DESPUÉS DE RESPONDER */
-const efectosPreguntaClave={
- scene7SophiaTruth:{personaje:"SOPHIA",siguiente:"scene7SophiaClose",aplica:game.sophia_escape!=="door"},
- scene7SophiaLie:{personaje:"SOPHIA",siguiente:"scene7SophiaClose",aplica:game.sophia_escape!=="door"},
- scene7RossiTruth:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
- scene7RossiLie:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
- scene7RossiCover:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
- scene7RossiForced:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:false},
- scene7CarlTruth:{personaje:"CARL",siguiente:"scene7CarlEnd",aplica:true},
- scene7CarlLie:{personaje:"CARL",siguiente:"scene7CarlEnd",aplica:true},
- scene7JohnnyTruth:{personaje:"JHONNY",siguiente:"scene7JohnnyEnd",aplica:true},
- scene7JohnnyLie:{personaje:"JHONNY",siguiente:"scene7JohnnyEnd",aplica:true}
-};
-const efectoClave=efectosPreguntaClave[game.phase];
-if(efectoClave){
- const yaVisto=game.interrogatorios_completados&&game.interrogatorios_completados[efectoClave.personaje.toLowerCase()];
- if(efectoClave.aplica&&!yaVisto){
-  showInterrogatoryButterfly(efectoClave.personaje,()=>{game.phase=efectoClave.siguiente;saveGame();renderStep();window.scrollTo(0,0);});
-  return;
- }
- game.phase=efectoClave.siguiente;
- saveGame();renderStep();window.scrollTo(0,0);return;
-}
 
 /* ENTRADAS CONDICIONALES DE LOS INTERROGATORIOS */
 if(game.phase==="scene7SophiaQuestion"){
@@ -2386,33 +2363,13 @@ if(game.phase==="scene7JohnnyStart"){
 
 /* Al terminar el encuentro de Jhonny y Kally,
    se comprueba si Sophia rompió el vidrio con el ladrillo. */
-if(game.phase==="scene5Call"&&
-["SI_TRANQUILO","DESAFIO"].includes(game.jhonny_entrada_decision)&&
-!game.butterfly_scene5_seen){
-showSpecialButterfly("scene5",()=>{
-renderStep();
-window.scrollTo(0,0);
-});
-return;
-}
-
 if(game.phase==="johnnyMeet"){
-if(game.sophia_broke_window&&!game.butterfly_glass_seen){
-game.phase="johnnyWindowEffect";
-saveGame();
-showSpecialButterfly("glass",()=>{
-renderStep();
-window.scrollTo(0,0);
-});
-return;
-}
 game.phase="johnnyEnd";
 saveGame();
 renderStep();
 window.scrollTo(0,0);
 return;
 }
-
 const nextPhase=transitions[game.phase];
 if(!nextPhase)return;
 game.phase=nextPhase;
