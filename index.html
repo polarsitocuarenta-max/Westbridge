@@ -2435,7 +2435,22 @@ return;
 }
 const nextPhase=transitions[game.phase];
 if(!nextPhase)return;
+
 game.phase=nextPhase;
+
+if(
+ game.phase==="scene5Call"&&
+ game.jhonny_entrada_decision!=="NO_AFUERA"&&
+ !game.butterfly_scene5_seen
+){
+ saveGame();
+ showSpecialButterfly("scene5",()=>{
+  renderStep();
+  window.scrollTo(0,0);
+ });
+ return;
+}
+
 saveGame();
 renderStep();
 window.scrollTo(0,0);
