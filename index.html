@@ -23,6 +23,11 @@ footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2p
 #about{display:none;max-width:500px;width:100%;line-height:1.9}
 #about h2{font-size:30px;font-weight:normal;margin:25px 0}
 #about p{color:#c0b4b7;margin:20px 0}
+
+#postPrologue{display:none;max-width:500px;width:100%;line-height:1.9}
+#postPrologue h2{font-size:30px;font-weight:normal;margin:25px 0}
+#postPrologue p{color:#c0b4b7;margin:20px 0}
+
 .back{background:transparent}
 #game{display:none;width:100%;max-width:650px;text-align:left;padding-bottom:35px}
 .game-heading{text-align:center;margin-bottom:35px}
@@ -163,6 +168,18 @@ animation:phraseReveal 2s ease forwards;
 <button id="continueButton" onclick="continueGame()" style="display:none">CONTINUAR</button>
 <button id="newGameButton" onclick="confirmNewGame()" style="display:none">NUEVA PARTIDA</button>
 <button class="back" onclick="goBack()">VOLVER</button>
+</section>
+
+<section id="postPrologue">
+<p class="eyebrow">PRÓLOGO COMPLETADO</p>
+<h2>La historia continúa.</h2>
+<p>La noche terminó, pero sus consecuencias recién empiezan.</p>
+
+<button onclick="openChapterOne()">JUGAR CAPÍTULO 1</button>
+<button onclick="replayPrologue()">VOLVER A JUGAR EL PRÓLOGO</button>
+<button onclick="openButterflyCollection()">EFECTOS MARIPOSA</button>
+<button onclick="openCharacters()">PERSONAJES</button>
+<button class="back" onclick="returnToHome()">VOLVER AL INICIO</button>
 </section>
 
 <section id="game">
@@ -1466,7 +1483,8 @@ renderStep();
 window.scrollTo(0,0);
 }
 function startNewGame(){
-      stopQteTimer();
+stopQteTimer();
+localStorage.removeItem("westbridge_prologo_completado");
 game=initialGame();
 saveGame();
 showGame();
@@ -1480,6 +1498,48 @@ startNewGame();
 function continueGame(){
 if(loadGame())showGame();
 else startNewGame();
+}
+function showPostPrologueMenu(){
+stopQteTimer();
+
+document.getElementById("game").style.display="none";
+document.getElementById("home").style.display="none";
+document.getElementById("about").style.display="none";
+
+document.getElementById("postPrologue").style.display="block";
+
+document.getElementById("top").style.display="block";
+document.getElementById("footer").style.display="block";
+
+window.scrollTo(0,0);
+}
+
+function openChapterOne(){
+window.location.href="capitulo-1/capitulo-1.html";
+}
+
+function replayPrologue(){
+localStorage.removeItem(SAVE_KEY);
+localStorage.removeItem("westbridge_prologo_completado");
+
+game=initialGame();
+saveGame();
+
+document.getElementById("postPrologue").style.display="none";
+
+showGame();
+}
+
+function returnToHome(){
+document.getElementById("postPrologue").style.display="none";
+document.getElementById("game").style.display="none";
+document.getElementById("about").style.display="none";
+
+document.getElementById("home").style.display="block";
+document.getElementById("top").style.display="block";
+document.getElementById("footer").style.display="block";
+
+window.scrollTo(0,0);
 }
 function returnToMenu(){
 stopQteTimer();
@@ -1661,10 +1721,25 @@ choices.appendChild(button);
 });
 }
 
-if(current.ending)return;
+if(current.ending){
+
+if(game.phase==="scene7NicholasEnd"){
+
+localStorage.setItem("westbridge_prologo_completado","true");
+
+next.style.display="block";
+next.textContent="VER MENÚ DE HISTORIA";
+next.onclick=showPostPrologueMenu;
+
+}
+
+return;
+}
+
 if(!current.choices||current.choices.length===0){
 next.style.display="block";
 next.textContent=current.continueLabel||"CONTINUAR";
+next.onclick=nextStep;
 }
 }
 
