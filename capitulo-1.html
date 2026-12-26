@@ -863,7 +863,22 @@ render("LOS DOCUMENTOS","DORMITORIO DE MATTHEW · SEGUNDO PISO",para("Thomas abr
 break;
 case "exploreReturn":
 const completeExplore=G.explored.safe&&G.explored.letter&&G.explored.death;
-render("SEGUIR REVISANDO","CASA DE MATTHEW",para("Thomas continúa recorriendo la casa. No encuentra nada más que llame su atención."),completeExplore?[btn("REGRESAR CON LOS DEMÁS",()=>go("safeReveal"))]:[...(!G.explored.marks?[btn("INVESTIGAR COCINA",()=>go("kitchen"))]:[]),...(!G.explored.safe||!G.explored.letter||!G.explored.death?[btn("SUBIR A LA PLANTA ALTA",()=>addEffect("Planta alta",()=>go("upperFloor")))]:[])]);
+
+render("SEGUIR REVISANDO","CASA DE MATTHEW",
+para("Thomas continúa recorriendo la casa. No encuentra nada más que llame su atención."),
+completeExplore
+?[
+btn("REGRESAR CON LOS DEMÁS",()=>{
+addEffect("La caja fuerte",()=>go("safeReveal"));
+})
+]
+:[
+...(!G.explored.marks?[btn("INVESTIGAR COCINA",()=>go("kitchen"))]:[]),
+...(!G.explored.safe||!G.explored.letter||!G.explored.death
+?[btn("SUBIR A LA PLANTA ALTA",()=>addEffect("Planta alta",()=>go("upperFloor")))]
+:[])
+]
+);
 break;
 case "safeReveal":
 render("LA CAJA FUERTE","CASA DE MATTHEW",
