@@ -1045,14 +1045,14 @@ para("Thomas no dijo nada más. Volvió a revisar la cocina y siguió con la exp
 break;
 
 case "upperFloor":
-render("SEGUNDO PISO","CASA DE MATTHEW",para("Thomas subió las escaleras y recorrió las habitaciones. En el dormitorio de Matthew encontró una caja fuerte. Estaba cerrada y no había señales de que alguien hubiera conseguido abrirla.")+para("Junto a ella había una nota incorporada al registro policial: «La clave continúa desaparecida». Thomas no intentó forzarla. Por el momento, solo podía dejar constancia de que seguía allí."),[btn("SEGUIR REVISANDO",()=>{G.safeFound=true;G.explored.safe=true;addEffect("La caja fuerte","Thomas encontró la caja fuerte cerrada en la habitación de Matthew y vio que la clave seguía desaparecida.");go("exploreReturn");})]);
+render("SEGUNDO PISO","CASA DE MATTHEW",para("Thomas subió las escaleras y recorrió las habitaciones. En el dormitorio de Matthew encontró una caja fuerte. Estaba cerrada y no había señales de que alguien hubiera conseguido abrirla.")+para("Junto a ella había una nota incorporada al registro policial: «La clave continúa desaparecida». Thomas no intentó forzarla. Por el momento, solo podía dejar constancia de que seguía allí."),[btn("SEGUIR REVISANDO",()=>{G.safeFound=true;G.explored.safe=true;go("exploreReturn");})]);
 break;
 case "exploreReturn":
 render("LA CAJA FUERTE","CASA DE MATTHEW · 19:05",para("Cuando Thomas volvió a reunirse con los demás, llevaba la caja fuerte entre los brazos. Los demás dejaron de hablar al verlo.")+say("SOPHIA","¿De dónde sacaste eso?")+
 say("THOMAS","Estaba en la habitación de Matthew. Encontré una nota del registro policial que dice que la clave continúa desaparecida.")+
 say("CARL","¿Una caja fuerte?")+
 say("THOMAS","Sí. No sé qué hay adentro ni para qué podría servir, pero pensé que tenían que verla.")+
-para("Thomas dejó la caja fuerte en el suelo. No mencionó los otros hallazgos que había hecho durante la exploración."),[btn("CONTINUAR",()=>go("safeReveal"))]);
+para("Thomas dejó la caja fuerte en el suelo. No mencionó los otros hallazgos que había hecho durante la exploración."),[btn("REGRESAR CON LOS DEMÁS",()=>addEffect("La caja fuerte","Thomas regresó con la caja fuerte que encontró en la habitación de Matthew.",()=>go("safeReveal")) )]);
 break;
 case "safeReveal":
 render("UNA COMBINACIÓN IMPOSIBLE","19:12 · CASA DE MATTHEW",para("Carl se agachó junto a la caja fuerte. Revisó el mecanismo y probó algunas combinaciones mientras los demás intentaban recordar fechas que pudieran tener algún significado.")+
